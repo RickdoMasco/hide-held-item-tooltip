@@ -68,7 +68,19 @@ class HHITCommandsTest {
 	void unknownSubcommandShowsUsage() throws CommandSyntaxException {
 		assertEquals("unknown", lastNode("hhit settings please"));
 		assertEquals(0, dispatcher().execute("hhit nope", source));
-		assertEquals(3, feedback.size());
-		assertEquals("HHI(N)T: use \"/hhit on\" or \"/hhit off\" to pick an option", feedback.get(1));
+		assertEquals("HHI(N)T: available commands", feedback.get(0));
+		assertEquals(" /hhit on | off - hide | show item names", feedback.get(2));
+	}
+
+	@Test
+	void incompleteOrWrongBlacklistCommandShowsBlacklistUsage() throws CommandSyntaxException {
+		assertEquals(0, dispatcher().execute("hhit blacklist", source));
+		assertEquals(0, dispatcher().execute("hhit BLACKLIST clear", source));
+		assertEquals(List.of(
+				"HHI(N)T: blacklist commands",
+				" /hhit blacklist add | remove - keep the held item's name visible",
+				" /hhit blacklist list - show the exceptions"), feedback.subList(0, 3));
+		assertEquals(feedback.subList(0, 3), feedback.subList(3, 6), "only the blacklist lines, both times");
+		assertEquals("add", lastNode("hhit blacklist ADD"), "real subcommands still win");
 	}
 }
