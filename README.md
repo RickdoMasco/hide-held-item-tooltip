@@ -39,9 +39,13 @@ On Windows, build the mod from the project root with:
 
 The compiled jar will be placed in `build/libs`.
 
-## Availability 
+## Availability
 
-- [Modrint](https://modrinth.com/mod/hhit)
+- [Modrinth](https://modrinth.com/mod/hhit)
+
+## AI disclosure
+
+Implemented with the use of AI.
 
 ## License
 
