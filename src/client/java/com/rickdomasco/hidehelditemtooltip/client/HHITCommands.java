@@ -14,7 +14,9 @@ import java.util.function.ToIntFunction;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -121,21 +123,21 @@ public final class HHITCommands {
 
 	private static int setCategoryHidden(FabricClientCommandSource source, HideCategory category, boolean hide) {
 		boolean saved = HHITModClient.setCategoryHidden(category, hide);
-		source.sendFeedback(Component.literal("HHIT: " + category.id() + " names "
-				+ (hide ? "hidden" : "visible")).withStyle(hide ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+		source.sendFeedback(Component.translatable(hide ? "hhitmod.chat.category.hidden" : "hhitmod.chat.category.visible",
+				Component.translatable(category.translationKey())).withStyle(hide ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
 		if (!saved) {
-			source.sendError(Component.literal(HHITModClient.SAVE_FAILED_MESSAGE));
+			source.sendError(Component.translatable(HHITModClient.SAVE_FAILED_KEY));
 			return 0;
 		}
 		return 1;
 	}
 
 	private static int showCategories(FabricClientCommandSource source) {
-		source.sendFeedback(Component.literal("HHI(N)T: categories").withStyle(ChatFormatting.GOLD));
+		source.sendFeedback(Component.translatable("hhitmod.usage.categories").withStyle(ChatFormatting.GOLD));
 		for (HideCategory category : HideCategory.values()) {
 			boolean hidden = HHITModClient.isCategoryHidden(category);
 			source.sendFeedback(Component.literal(" " + category.id()).withStyle(ChatFormatting.AQUA)
-					.append(Component.literal(hidden ? " - hidden" : " - visible")
+					.append(Component.literal(" - ")).append(Component.translatable(hidden ? "hhitmod.usage.category.hidden" : "hhitmod.usage.category.visible")
 							.withStyle(hidden ? ChatFormatting.GREEN : ChatFormatting.YELLOW)));
 		}
 		categoryUsageLine(source);
@@ -143,7 +145,7 @@ public final class HHITCommands {
 	}
 
 	private static void categoryUsageLine(FabricClientCommandSource source) {
-		usageLine(source, "/hhit category <name> [on | off]", "hide | show names of one category");
+		usageLine(source, "/hhit category <name> [on | off]", "hhitmod.usage.category");
 	}
 
 	private static int toggle(FabricClientCommandSource source) {
@@ -154,7 +156,7 @@ public final class HHITCommands {
 		boolean saved = HHITModClient.setHideHeldItemTooltipEnabled(enabled);
 		showState(source, enabled);
 		if (!saved) {
-			source.sendError(Component.literal(HHITModClient.SAVE_FAILED_MESSAGE));
+			source.sendError(Component.translatable(HHITModClient.SAVE_FAILED_KEY));
 			return 0;
 		}
 		return 1;
@@ -168,24 +170,23 @@ public final class HHITCommands {
 	private static int changeBlacklist(FabricClientCommandSource source, boolean add) {
 		ItemStack stack = source.getPlayer().getMainHandItem();
 		if (stack.isEmpty()) {
-			source.sendError(Component.literal("HHIT: hold an item in your main hand first"));
+			source.sendError(Component.translatable("hhitmod.chat.hold_item"));
 			return 0;
 		}
 
-		String description = new HHITBlacklist.Entry(HHITModClient.itemId(stack), HHITModClient.customName(stack))
-				.description();
+		Component description = describe(new HHITBlacklist.Entry(HHITModClient.itemId(stack),
+				HHITModClient.customName(stack)));
 		HHITModClient.BlacklistChange change = add
 				? HHITModClient.addToBlacklist(stack)
 				: HHITModClient.removeFromBlacklist(stack);
 		switch (change) {
-			case CHANGED -> source.sendFeedback(Component.literal(
-					(add ? "HHIT: the name of " : "HHIT: removed the exception for ") + description
-							+ (add ? " will stay visible" : ""))
+			case CHANGED -> source.sendFeedback(Component.translatable(
+					add ? "hhitmod.chat.blacklist.added" : "hhitmod.chat.blacklist.removed", description)
 					.withStyle(ChatFormatting.GREEN));
-			case UNCHANGED -> source.sendFeedback(Component.literal(
-					(add ? "HHIT: already an exception: " : "HHIT: no exception for ") + description)
+			case UNCHANGED -> source.sendFeedback(Component.translatable(
+					add ? "hhitmod.chat.blacklist.already" : "hhitmod.chat.blacklist.missing", description)
 					.withStyle(ChatFormatting.YELLOW));
-			case SAVE_FAILED -> source.sendError(Component.literal(HHITModClient.SAVE_FAILED_MESSAGE));
+			case SAVE_FAILED -> source.sendError(Component.translatable(HHITModClient.SAVE_FAILED_KEY));
 		}
 		return change == HHITModClient.BlacklistChange.SAVE_FAILED ? 0 : 1;
 	}
@@ -193,44 +194,56 @@ public final class HHITCommands {
 	private static int listBlacklist(FabricClientCommandSource source) {
 		List<HHITBlacklist.Entry> entries = HHITModClient.blacklistEntries();
 		if (entries.isEmpty()) {
-			source.sendFeedback(Component.literal("HHIT: no exceptions saved").withStyle(ChatFormatting.YELLOW));
+			source.sendFeedback(Component.translatable("hhitmod.chat.blacklist.empty").withStyle(ChatFormatting.YELLOW));
 			return 1;
 		}
 
-		source.sendFeedback(Component.literal("HHIT: these names stay visible:").withStyle(ChatFormatting.YELLOW));
+		source.sendFeedback(Component.translatable("hhitmod.chat.blacklist.header").withStyle(ChatFormatting.YELLOW));
 		for (HHITBlacklist.Entry entry : entries)
-			source.sendFeedback(Component.literal("- " + entry.description()).withStyle(ChatFormatting.YELLOW));
+			source.sendFeedback(Component.literal("- ").append(describe(entry)).withStyle(ChatFormatting.YELLOW));
 		return entries.size();
 	}
 
 	private static int showUsage(FabricClientCommandSource source) {
-		source.sendFeedback(Component.literal("HHI(N)T: available commands").withStyle(ChatFormatting.GOLD));
-		usageLine(source, "/hhit", "toggle hiding");
-		usageLine(source, "/hhit on | off", "hide | show item names");
-		usageLine(source, "/hhit settings", "open the settings screen");
+		source.sendFeedback(Component.translatable("hhitmod.usage.header").withStyle(ChatFormatting.GOLD));
+		usageLine(source, "/hhit", "hhitmod.usage.toggle");
+		usageLine(source, "/hhit on | off", "hhitmod.usage.on_off");
+		usageLine(source, "/hhit settings", "hhitmod.usage.settings");
 		categoryUsageLine(source);
 		blacklistUsageLines(source);
 		return 0;
 	}
 
 	private static int showBlacklistUsage(FabricClientCommandSource source) {
-		source.sendFeedback(Component.literal("HHI(N)T: blacklist commands").withStyle(ChatFormatting.GOLD));
+		source.sendFeedback(Component.translatable("hhitmod.usage.blacklist_header").withStyle(ChatFormatting.GOLD));
 		blacklistUsageLines(source);
 		return 0;
 	}
 
 	private static void blacklistUsageLines(FabricClientCommandSource source) {
-		usageLine(source, "/hhit blacklist add | remove", "keep the held item's name visible");
-		usageLine(source, "/hhit blacklist list", "show the exceptions");
+		usageLine(source, "/hhit blacklist add | remove", "hhitmod.usage.blacklist_add");
+		usageLine(source, "/hhit blacklist list", "hhitmod.usage.blacklist_list");
 	}
 
-	private static void usageLine(FabricClientCommandSource source, String command, String description) {
+	private static void usageLine(FabricClientCommandSource source, String command, String descriptionKey) {
 		source.sendFeedback(Component.literal(" " + command).withStyle(ChatFormatting.AQUA)
-				.append(Component.literal(" - " + description).withStyle(ChatFormatting.GRAY)));
+				.append(Component.literal(" - ").append(Component.translatable(descriptionKey))
+						.withStyle(ChatFormatting.GRAY)));
+	}
+
+	/** The item's name in the player's language, plus its custom name if the entry has one. */
+	private static Component describe(HHITBlacklist.Entry entry) {
+		Identifier id = Identifier.tryParse(entry.itemId());
+		Component item = id != null && BuiltInRegistries.ITEM.containsKey(id)
+				? new ItemStack(BuiltInRegistries.ITEM.getValue(id)).getItemName()
+				: Component.literal(entry.itemId());
+		return entry.customName() == null
+				? item
+				: Component.translatable("hhitmod.chat.entry.named", item, entry.customName());
 	}
 
 	private static void showState(FabricClientCommandSource source, boolean hidden) {
-		source.sendFeedback(Component.literal(hidden ? "HHIT: tooltip hidden" : "HHIT: tooltip visible")
+		source.sendFeedback(Component.translatable(hidden ? "hhitmod.chat.hidden" : "hhitmod.chat.visible")
 				.withStyle(hidden ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
 	}
 }

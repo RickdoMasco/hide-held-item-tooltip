@@ -17,6 +17,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -105,9 +106,8 @@ public class HHITSettingsScreen extends Screen {
 	}
 
 	private static Component categoryLabel(HideCategory category) {
-		return Component.translatable(HHITModClient.isCategoryHidden(category)
-				? "hhitmod.settings.category.hidden"
-				: "hhitmod.settings.category.shown", Component.translatable(category.translationKey()));
+		return CommonComponents.optionStatus(Component.translatable(category.translationKey()),
+				HHITModClient.isCategoryHidden(category));
 	}
 
 	private ItemStack heldItem() {
@@ -115,9 +115,8 @@ public class HHITSettingsScreen extends Screen {
 	}
 
 	private static Component hideLabel() {
-		return Component.translatable(HHITModClient.isHideHeldItemTooltipEnabled()
-				? "hhitmod.settings.hide.on"
-				: "hhitmod.settings.hide.off");
+		return CommonComponents.optionStatus(Component.translatable("hhitmod.settings.hide"),
+				HHITModClient.isHideHeldItemTooltipEnabled());
 	}
 
 	private Component hotkeyLabel() {
@@ -125,7 +124,7 @@ public class HHITSettingsScreen extends Screen {
 		if (capturingHotkey)
 			key = Component.literal("> ").append(key.copy().withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE))
 					.append(" <").withStyle(ChatFormatting.YELLOW);
-		return Component.translatable("hhitmod.settings.hotkey", key);
+		return CommonComponents.optionNameValue(Component.translatable("hhitmod.settings.hotkey"), key);
 	}
 
 	@Override

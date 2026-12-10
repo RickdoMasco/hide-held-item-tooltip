@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
 
+/** Translations are not loaded in unit tests, so messages read back as their translation keys. */
 class HHITCommandsTest {
 	private final List<String> feedback = new ArrayList<>();
 	private final FabricClientCommandSource source = (FabricClientCommandSource) Proxy.newProxyInstance(
@@ -72,8 +73,8 @@ class HHITCommandsTest {
 	void unknownSubcommandShowsUsage() throws CommandSyntaxException {
 		assertEquals("unknown", lastNode("hhit gibberish please"));
 		assertEquals(0, dispatcher().execute("hhit nope", source));
-		assertEquals("HHI(N)T: available commands", feedback.get(0));
-		assertEquals(" /hhit on | off - hide | show item names", feedback.get(2));
+		assertEquals("hhitmod.usage.header", feedback.get(0));
+		assertEquals(" /hhit on | off - hhitmod.usage.on_off", feedback.get(2));
 	}
 
 	@Test
@@ -81,9 +82,9 @@ class HHITCommandsTest {
 		assertEquals(0, dispatcher().execute("hhit blacklist", source));
 		assertEquals(0, dispatcher().execute("hhit BLACKLIST clear", source));
 		assertEquals(List.of(
-				"HHI(N)T: blacklist commands",
-				" /hhit blacklist add | remove - keep the held item's name visible",
-				" /hhit blacklist list - show the exceptions"), feedback.subList(0, 3));
+				"hhitmod.usage.blacklist_header",
+				" /hhit blacklist add | remove - hhitmod.usage.blacklist_add",
+				" /hhit blacklist list - hhitmod.usage.blacklist_list"), feedback.subList(0, 3));
 		assertEquals(feedback.subList(0, 3), feedback.subList(3, 6), "only the blacklist lines, both times");
 		assertEquals("add", lastNode("hhit blacklist ADD"), "real subcommands still win");
 	}
