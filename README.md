@@ -65,6 +65,10 @@ Version-specific code is marked with Stonecutter comments such as `//? if >=26.2
 
 - [Modrinth](https://modrinth.com/mod/hhit)
 
+## Contributing
+
+Bug reports, translations and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## AI disclosure
 
 Implemented with the use of AI.
