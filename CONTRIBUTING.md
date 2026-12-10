@@ -85,6 +85,14 @@ You may use AI tools, under three conditions:
 
 Pull requests that look generated and untested may be closed without a full review.
 
+## Releasing (maintainers)
+
+1. Set `mod_version` in `gradle.properties` (for example `1.2.0`, or `1.2.0-beta.1` for a beta) and merge it.
+2. Push a tag with the same version: `git tag v1.2.0 && git push origin v1.2.0`.
+3. The `publish` workflow builds every version, creates the GitHub release with generated notes and uploads each jar to Modrinth. It needs the `MODRINTH_TOKEN` repository secret (a Modrinth personal access token with the "Create versions" scope).
+
+To support a new Minecraft version, add it to `settings.gradle` and create `versions/<minecraft>/gradle.properties`. A patch release with the same API (such as `26.1.1`) is added to `game_versions` of the existing version instead, after building and testing against it.
+
 ## Pull request checklist
 
 - [ ] `./gradlew build` passes.
