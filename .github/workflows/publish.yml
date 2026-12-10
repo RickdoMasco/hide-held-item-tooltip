@@ -39,9 +39,15 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: check version
+      - name: check version and token
         id: version
+        env:
+          HAS_TOKEN: ${{ secrets.MODRINTH_TOKEN != '' }}
         run: |
+          if [ "$DRY_RUN" = false ] && [ "$HAS_TOKEN" != true ]; then
+            echo "The MODRINTH_TOKEN repository secret is missing; nothing was published" >&2
+            exit 1
+          fi
           version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
           if [ "$DRY_RUN" = false ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
             echo "Tag $GITHUB_REF_NAME does not match mod_version=$version in gradle.properties" >&2
@@ -72,8 +78,14 @@ jobs:
         run: |
           prerelease=""
           [ "${{ steps.version.outputs.type }}" != release ] && prerelease="--prerelease"
-          gh release create "$GITHUB_REF_NAME" --title "HHIT ${{ steps.version.outputs.version }}" \
-            --generate-notes $prerelease $(ls versions/*/build/libs/*.jar | grep -v -- '-sources.jar')
+          jars=$(ls versions/*/build/libs/*.jar | grep -v -- '-sources.jar')
+          # A rerun after a failed Modrinth upload finds the release already there: just refresh its jars.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" $jars --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" --title "HHIT ${{ steps.version.outputs.version }}" \
+              --generate-notes $prerelease $jars
+          fi
 
       - name: read changelog
         run: |
@@ -88,7 +100,8 @@ jobs:
 
       - name: upload to Modrinth
         env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN || 'mrp_dry_run' }}
+          # Dry runs need a token value but never send it.
+          MODRINTH_TOKEN: ${{ env.DRY_RUN == 'true' && 'mrp_dry_run' || secrets.MODRINTH_TOKEN }}
           MODRINTH_DEBUG: ${{ env.DRY_RUN }}
           MODRINTH_VERSION_TYPE: ${{ steps.version.outputs.type }}
         run: ./gradlew modrinth
