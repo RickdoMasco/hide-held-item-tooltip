@@ -34,7 +34,8 @@ jobs:
       - name: setup gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-read-only: true
+          # Releases are rare: resolve everything fresh instead of trusting a cache.
+          cache-disabled: true
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
 
