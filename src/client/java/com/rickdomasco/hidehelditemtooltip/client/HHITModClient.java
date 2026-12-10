@@ -79,6 +79,10 @@ public class HHITModClient implements ClientModInitializer {
 		//?}
 	}
 
+	public static KeyMapping toggleKey() {
+		return TOGGLE_KEY;
+	}
+
 	/** Whether the name popup should be hidden for the given held item. */
 	public static boolean shouldHideHeldItemTooltip(ItemStack stack) {
 		return hideHeldItemTooltip && !blacklist.matches(itemId(stack), customName(stack));
@@ -103,13 +107,15 @@ public class HHITModClient implements ClientModInitializer {
 	}
 
 	public static BlacklistChange removeFromBlacklist(ItemStack stack) {
-		String itemId = itemId(stack);
-		String customName = customName(stack);
-		if (!blacklist.remove(itemId, customName))
+		return removeFromBlacklist(new HHITBlacklist.Entry(itemId(stack), customName(stack)));
+	}
+
+	public static BlacklistChange removeFromBlacklist(HHITBlacklist.Entry entry) {
+		if (!blacklist.remove(entry.itemId(), entry.customName()))
 			return BlacklistChange.UNCHANGED;
 		if (saveBlacklist())
 			return BlacklistChange.CHANGED;
-		blacklist.add(itemId, customName);
+		blacklist.add(entry.itemId(), entry.customName());
 		return BlacklistChange.SAVE_FAILED;
 	}
 

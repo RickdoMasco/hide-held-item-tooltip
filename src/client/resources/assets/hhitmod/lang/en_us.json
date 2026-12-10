@@ -3,5 +3,13 @@
   "key.hhitmod.toggle": "Toggle held item tooltip",
   "hhitmod.settings.title": "HHIT Settings",
   "hhitmod.settings.hide.on": "Hide item names: ON",
-  "hhitmod.settings.hide.off": "Hide item names: OFF"
+  "hhitmod.settings.hide.off": "Hide item names: OFF",
+  "hhitmod.settings.hotkey": "Hotkey: %s",
+  "hhitmod.settings.hotkey.tooltip": "Click, then press the key that toggles hiding. Escape cancels.",
+  "hhitmod.settings.blacklist": "Always visible (blacklist)",
+  "hhitmod.settings.blacklist.empty": "No items yet. Hold one and press \"Add held item\".",
+  "hhitmod.settings.blacklist.add": "Add held item",
+  "hhitmod.settings.blacklist.add.tooltip": "Keep the name of the item in your main hand visible",
+  "hhitmod.settings.blacklist.add.empty": "Hold an item in your main hand first",
+  "hhitmod.settings.blacklist.remove": "Remove"
 }
