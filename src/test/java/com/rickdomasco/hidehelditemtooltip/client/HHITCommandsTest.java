@@ -52,6 +52,8 @@ class HHITCommandsTest {
 		assertEquals("on", lastNode("hhit on"));
 		assertEquals("on", lastNode("hhit ON"));
 		assertEquals("off", lastNode("hhit oFf"));
+		assertEquals("list", lastNode("hhit BlackList LIST"));
+		assertEquals("add", lastNode("hhit blacklist add"));
 	}
 
 	@Test
@@ -66,7 +68,7 @@ class HHITCommandsTest {
 	void unknownSubcommandShowsUsage() throws CommandSyntaxException {
 		assertEquals("unknown", lastNode("hhit settings please"));
 		assertEquals(0, dispatcher().execute("hhit nope", source));
-		assertEquals(2, feedback.size());
+		assertEquals(3, feedback.size());
 		assertEquals("HHI(N)T: use \"/hhit on\" or \"/hhit off\" to pick an option", feedback.get(1));
 	}
 }

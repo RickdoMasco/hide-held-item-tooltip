@@ -2,6 +2,7 @@ package com.rickdomasco.hidehelditemtooltip.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.rickdomasco.hidehelditemtooltip.HHITMod;
+import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -9,7 +10,10 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
 public class HHITModClient implements ClientModInitializer {
 	private static final KeyMapping.Category HHIT_CATEGORY = KeyMapping.Category.register(HHITMod.id("hotkeys"));
@@ -17,6 +21,7 @@ public class HHITModClient implements ClientModInitializer {
 
 	private static HHITConfig config;
 	private static boolean hideHeldItemTooltip = true;
+	private static HHITBlacklist blacklist = new HHITBlacklist();
 	private static final KeyMapping TOGGLE_KEY = new KeyMapping(
 			"key.hhitmod.toggle",
 			InputConstants.KEY_H,
@@ -29,6 +34,7 @@ public class HHITModClient implements ClientModInitializer {
 		hideHeldItemTooltip = config.getBoolean(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY, hideHeldItemTooltip);
 		if (!config.contains(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY))
 			setHideHeldItemTooltipEnabled(hideHeldItemTooltip);
+		blacklist = HHITBlacklist.loadFrom(config);
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> HHITCommands.register(dispatcher));
 		KeyMappingHelper.registerKeyMapping(TOGGLE_KEY);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -47,6 +53,54 @@ public class HHITModClient implements ClientModInitializer {
 
 	public static boolean isHideHeldItemTooltipEnabled() {
 		return hideHeldItemTooltip;
+	}
+
+	/** Whether the name popup should be hidden for the given held item. */
+	public static boolean shouldHideHeldItemTooltip(ItemStack stack) {
+		return hideHeldItemTooltip && !blacklist.matches(itemId(stack), customName(stack));
+	}
+
+	public static List<HHITBlacklist.Entry> blacklistEntries() {
+		return blacklist.entries();
+	}
+
+	public enum BlacklistChange { CHANGED, UNCHANGED, SAVE_FAILED }
+
+	/** Adds an exception for the stack: by item type, or by item type and exact custom name if it has one. */
+	public static BlacklistChange addToBlacklist(ItemStack stack) {
+		String itemId = itemId(stack);
+		String customName = customName(stack);
+		if (!blacklist.add(itemId, customName))
+			return BlacklistChange.UNCHANGED;
+		if (saveBlacklist())
+			return BlacklistChange.CHANGED;
+		blacklist.remove(itemId, customName);
+		return BlacklistChange.SAVE_FAILED;
+	}
+
+	public static BlacklistChange removeFromBlacklist(ItemStack stack) {
+		String itemId = itemId(stack);
+		String customName = customName(stack);
+		if (!blacklist.remove(itemId, customName))
+			return BlacklistChange.UNCHANGED;
+		if (saveBlacklist())
+			return BlacklistChange.CHANGED;
+		blacklist.add(itemId, customName);
+		return BlacklistChange.SAVE_FAILED;
+	}
+
+	private static boolean saveBlacklist() {
+		blacklist.saveTo(config);
+		return config.save();
+	}
+
+	public static String itemId(ItemStack stack) {
+		return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+	}
+
+	public static String customName(ItemStack stack) {
+		Component name = stack.get(DataComponents.CUSTOM_NAME);
+		return name == null ? null : name.getString();
 	}
 
 	/** Applies the setting and saves it. Returns {@code false} if the config file could not be written. */

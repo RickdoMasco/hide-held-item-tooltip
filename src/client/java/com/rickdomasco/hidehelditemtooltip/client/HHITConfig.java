@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Properties;
+import java.util.Set;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
@@ -66,6 +67,22 @@ public final class HHITConfig {
 
 	public void setBoolean(String key, boolean value) {
 		properties.setProperty(key, Boolean.toString(value));
+	}
+
+	public String getString(String key) {
+		return properties.getProperty(key);
+	}
+
+	public void setString(String key, String value) {
+		properties.setProperty(key, value);
+	}
+
+	public Set<String> keys() {
+		return properties.stringPropertyNames();
+	}
+
+	public void removeKeysStartingWith(String prefix) {
+		properties.keySet().removeIf(key -> key.toString().startsWith(prefix));
 	}
 
 	/** Writes the file through a temporary file, so a crash never leaves it half written. */

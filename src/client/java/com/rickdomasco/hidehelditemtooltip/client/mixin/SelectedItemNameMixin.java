@@ -1,6 +1,7 @@
 package com.rickdomasco.hidehelditemtooltip.client.mixin;
 
 import com.rickdomasco.hidehelditemtooltip.client.HHITModClient;
+import net.minecraft.client.Minecraft;
 //? if >=26.2 {
 /*import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -25,7 +26,8 @@ public class SelectedItemNameMixin {
 	*///?} else {
 	private void hideHeldItemTooltip(CallbackInfo info) {
 	//?}
-		if (HHITModClient.isHideHeldItemTooltipEnabled())
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.player != null && HHITModClient.shouldHideHeldItemTooltip(minecraft.player.getMainHandItem()))
 			info.cancel();
 	}
 }
