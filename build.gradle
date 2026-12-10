@@ -1,6 +1,7 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
+	id 'com.modrinth.minotaur' version '2.10.0'
 }
 
 version = "${project.mod_version}+${project.minecraft_version}"
@@ -118,3 +119,21 @@ publishing {
 	}
 }
 
+// Upload to Modrinth with `./gradlew modrinth` (all versions). The publish workflow sets the token and
+// the changelog; MODRINTH_DEBUG=true prints what would be uploaded without uploading anything.
+modrinth {
+	token = System.getenv("MODRINTH_TOKEN")
+	projectId = "hhit"
+	versionNumber = project.version
+	versionName = "HHIT ${project.mod_version} for Minecraft ${project.minecraft_version}"
+	versionType = System.getenv("MODRINTH_VERSION_TYPE") ?: "release"
+	uploadFile = jar
+	gameVersions = supportedGameVersions
+	loaders = ["fabric"]
+	changelog = System.getenv("MODRINTH_CHANGELOG") ?: "See https://github.com/RickdoMasco/hide-held-item-tooltip/releases"
+	debugMode = System.getenv("MODRINTH_DEBUG") == "true"
+	dependencies {
+		required.project "fabric-api"
+		optional.project "modmenu"
+	}
+}
