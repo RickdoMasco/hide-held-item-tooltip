@@ -1,15 +1,39 @@
 package com.rickdomasco.hidehelditemtooltip.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
+import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 
-/** A small settings screen, opened with {@code /hhit settings} or from Mod Menu. */
+/**
+ * Settings screen, opened with {@code /hhit settings} or from Mod Menu: the hide toggle, the hotkey and
+ * the list of items whose name stays visible.
+ */
 public class HHITSettingsScreen extends Screen {
-	private static final int BUTTON_WIDTH = 200;
+	private static final int COLUMN_WIDTH = 150;
+	private static final int GAP = 10;
+	private static final int ROW_WIDTH = COLUMN_WIDTH * 2 + GAP;
 
 	private final Screen parent;
-	private Button hideButton;
+	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+	private Button hotkeyButton;
+	private BlacklistList list;
+	private boolean capturingHotkey;
 
 	/** @param parent the screen to return to, or {@code null} to return to the game */
 	public HHITSettingsScreen(Screen parent) {
@@ -19,27 +43,147 @@ public class HHITSettingsScreen extends Screen {
 
 	@Override
 	protected void init() {
-		int x = (this.width - BUTTON_WIDTH) / 2;
-		int y = this.height / 2 - 24;
+		layout.addTitleHeader(this.title, this.font);
+		layout.addToFooter(Button.builder(Component.translatable("gui.done"), button -> onClose()).width(200).build());
+		layout.visitWidgets(this::addRenderableWidget);
+		layout.arrangeElements();
 
-		hideButton = addRenderableWidget(Button.builder(hideButtonLabel(), button -> {
+		int left = (this.width - ROW_WIDTH) / 2;
+		int top = layout.getHeaderHeight() + 4;
+
+		addRenderableWidget(Button.builder(hideLabel(), button -> {
 			HHITModClient.setHideHeldItemTooltipEnabled(!HHITModClient.isHideHeldItemTooltipEnabled());
-			button.setMessage(hideButtonLabel());
-		}).bounds(x, y, BUTTON_WIDTH, 20).build());
+			button.setMessage(hideLabel());
+		}).bounds(left, top, COLUMN_WIDTH, 20).build());
 
-		addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
-				.bounds(x, y + 32, BUTTON_WIDTH, 20)
-				.build());
+		hotkeyButton = addRenderableWidget(Button.builder(hotkeyLabel(), button -> {
+			capturingHotkey = true;
+			button.setMessage(hotkeyLabel());
+		}).bounds(left + COLUMN_WIDTH + GAP, top, COLUMN_WIDTH, 20).build());
+		hotkeyButton.setTooltip(Tooltip.create(Component.translatable("hhitmod.settings.hotkey.tooltip")));
+
+		addRenderableWidget(new StringWidget(left, top + 30, ROW_WIDTH, 9,
+				Component.translatable("hhitmod.settings.blacklist"), this.font));
+
+		int addButtonY = this.height - layout.getFooterHeight() - 24;
+		int listY = top + 44;
+		list = addRenderableWidget(new BlacklistList(addButtonY - 4 - listY, listY));
+
+		Button addButton = addRenderableWidget(Button.builder(Component.translatable("hhitmod.settings.blacklist.add"),
+				button -> {
+					HHITModClient.addToBlacklist(heldItem());
+					list.refresh();
+				}).bounds(left, addButtonY, COLUMN_WIDTH, 20).build());
+		addButton.active = !heldItem().isEmpty();
+		addButton.setTooltip(Tooltip.create(Component.translatable(addButton.active
+				? "hhitmod.settings.blacklist.add.tooltip"
+				: "hhitmod.settings.blacklist.add.empty")));
 	}
 
-	private static Component hideButtonLabel() {
+	private ItemStack heldItem() {
+		return this.minecraft.player == null ? ItemStack.EMPTY : this.minecraft.player.getMainHandItem();
+	}
+
+	private static Component hideLabel() {
 		return Component.translatable(HHITModClient.isHideHeldItemTooltipEnabled()
 				? "hhitmod.settings.hide.on"
 				: "hhitmod.settings.hide.off");
 	}
 
+	private Component hotkeyLabel() {
+		Component key = HHITModClient.toggleKey().getTranslatedKeyMessage();
+		if (capturingHotkey)
+			key = Component.literal("> ").append(key.copy().withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE))
+					.append(" <").withStyle(ChatFormatting.YELLOW);
+		return Component.translatable("hhitmod.settings.hotkey", key);
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (capturingHotkey) {
+			// Escape cancels instead of unbinding, so the hotkey cannot be lost by accident.
+			if (!event.isEscape()) {
+				KeyMapping key = HHITModClient.toggleKey();
+				key.setKey(InputConstants.getKey(event));
+				KeyMapping.resetMapping();
+				this.minecraft.options.save();
+			}
+			capturingHotkey = false;
+			hotkeyButton.setMessage(hotkeyLabel());
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+		if (list.children().isEmpty())
+			graphics.centeredText(this.font, Component.translatable("hhitmod.settings.blacklist.empty"),
+					this.width / 2, list.getY() + 12, 0xFFA0A0A0);
+	}
+
 	@Override
 	public void onClose() {
 		HHITModClient.openScreen(parent);
+	}
+
+	private class BlacklistList extends ContainerObjectSelectionList<BlacklistList.Row> {
+		BlacklistList(int height, int y) {
+			super(HHITSettingsScreen.this.minecraft, HHITSettingsScreen.this.width, height, y, 24);
+			refresh();
+		}
+
+		void refresh() {
+			replaceEntries(HHITModClient.blacklistEntries().stream().map(Row::new).toList());
+		}
+
+		@Override
+		public int getRowWidth() {
+			return ROW_WIDTH;
+		}
+
+		private class Row extends ContainerObjectSelectionList.Entry<Row> {
+			private final ItemStack icon;
+			private final Component label;
+			private final Button removeButton;
+
+			Row(HHITBlacklist.Entry entry) {
+				Identifier id = Identifier.tryParse(entry.itemId());
+				icon = id == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(id));
+				Component name = icon.isEmpty() ? Component.literal(entry.itemId()) : icon.getItemName();
+				label = entry.customName() == null
+						? name
+						: Component.empty().append(name)
+								.append(Component.literal(" \"" + entry.customName() + "\"").withStyle(ChatFormatting.GRAY));
+				removeButton = Button.builder(Component.translatable("hhitmod.settings.blacklist.remove"), button -> {
+					HHITModClient.removeFromBlacklist(entry);
+					refresh();
+				}).width(60).build();
+				if (entry.customName() != null && !icon.isEmpty())
+					icon.set(DataComponents.CUSTOM_NAME, Component.literal(entry.customName()));
+			}
+
+			@Override
+			public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered,
+					float partialTick) {
+				int x = getContentX();
+				int middle = getContentYMiddle();
+				graphics.item(icon, x, middle - 8);
+				graphics.text(HHITSettingsScreen.this.font, label, x + 22, middle - 4, 0xFFFFFFFF);
+				removeButton.setPosition(getContentRight() - removeButton.getWidth(), middle - 10);
+				removeButton.extractRenderState(graphics, mouseX, mouseY, partialTick);
+			}
+
+			@Override
+			public List<? extends GuiEventListener> children() {
+				return List.of(removeButton);
+			}
+
+			@Override
+			public List<? extends NarratableEntry> narratables() {
+				return List.of(removeButton);
+			}
+		}
 	}
 }
