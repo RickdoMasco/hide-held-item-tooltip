@@ -1,0 +1,92 @@
+package com.rickdomasco.hidehelditemtooltip.client;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+
+/**
+ * Registers the client-side {@code /hhit} command.
+ *
+ * <p>The root {@code hhit} node is a plain literal on purpose. Fabric only forwards a command to the
+ * server when the client dispatcher reports it as unknown, so a custom argument at the root would
+ * reject every server command. Subcommands below it are case-insensitive.
+ */
+public final class HHITCommands {
+	private HHITCommands() {
+	}
+
+	public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
+		dispatcher.register(ClientCommands.literal("hhit")
+				.executes(context -> toggle(context.getSource()))
+				.then(subcommand("on").executes(context -> setEnabled(context.getSource(), true)))
+				.then(subcommand("off").executes(context -> setEnabled(context.getSource(), false)))
+				// Registered last so that real subcommands win; anything else shows the usage.
+				.then(ClientCommands.argument("unknown", StringArgumentType.greedyString())
+						.executes(context -> showUsage(context.getSource()))));
+	}
+
+	/** A subcommand node that matches its name regardless of case. */
+	static RequiredArgumentBuilder<FabricClientCommandSource, String> subcommand(String name) {
+		ArgumentType<String> type = new ArgumentType<>() {
+			@Override
+			public String parse(StringReader reader) throws CommandSyntaxException {
+				int start = reader.getCursor();
+				String input = reader.readUnquotedString();
+				if (!input.equalsIgnoreCase(name)) {
+					reader.setCursor(start);
+					throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.literalIncorrect().createWithContext(reader, name);
+				}
+				return name;
+			}
+
+			@Override
+			public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+				return name.startsWith(builder.getRemainingLowerCase())
+						? builder.suggest(name).buildFuture()
+						: Suggestions.empty();
+			}
+
+			@Override
+			public List<String> getExamples() {
+				return List.of(name);
+			}
+		};
+		return RequiredArgumentBuilder.argument(name, type);
+	}
+
+	private static int toggle(FabricClientCommandSource source) {
+		showState(source, HHITModClient.toggleHideHeldItemTooltip());
+		return 1;
+	}
+
+	private static int setEnabled(FabricClientCommandSource source, boolean enabled) {
+		HHITModClient.setHideHeldItemTooltipEnabled(enabled);
+		showState(source, enabled);
+		return 1;
+	}
+
+	private static int showUsage(FabricClientCommandSource source) {
+		source.sendFeedback(Component.literal("HHI(N)T: use \"/hhit\" to swap between hidden and visible tooltips")
+				.withStyle(ChatFormatting.RED));
+		source.sendFeedback(Component.literal("HHI(N)T: use \"/hhit on\" or \"/hhit off\" to pick an option")
+				.withStyle(ChatFormatting.RED));
+		return 0;
+	}
+
+	private static void showState(FabricClientCommandSource source, boolean hidden) {
+		source.sendFeedback(Component.literal(hidden ? "HHIT: tooltip hidden" : "HHIT: tooltip visible")
+				.withStyle(hidden ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+	}
+}
