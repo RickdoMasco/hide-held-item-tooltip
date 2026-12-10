@@ -15,7 +15,8 @@ Use the following local commands in chat:
 - `/hhit on` forces the tooltip hidden
 - `/hhit off` forces the tooltip visible
 
-The command is case-insensitive.
+Type `/hhit` in lowercase; the options after it (`on`, `off`) are case-insensitive.
+All other commands are sent to the server as usual.
 Your preference is saved in `config/hhitmod.properties`.
 
 ## Client safety
