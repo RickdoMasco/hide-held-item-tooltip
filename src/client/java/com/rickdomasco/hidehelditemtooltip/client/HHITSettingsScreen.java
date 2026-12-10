@@ -20,7 +20,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * Settings screen, opened with {@code /hhit settings} or from Mod Menu: the hide toggle, the hotkey and
@@ -184,8 +186,14 @@ public class HHITSettingsScreen extends Screen {
 
 			Row(HHITBlacklist.Entry entry) {
 				Identifier id = Identifier.tryParse(entry.itemId());
-				icon = id == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(id));
-				Component name = icon.isEmpty() ? Component.literal(entry.itemId()) : icon.getItemName();
+				Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.getValue(id);
+				// Item components are bound only once a world is loaded; opening the screen from
+				// the title screen (Mod Menu) must not build an ItemStack, so show the name alone.
+				boolean componentsBound = item.builtInRegistryHolder().areComponentsBound();
+				icon = item == Items.AIR || !componentsBound ? ItemStack.EMPTY : new ItemStack(item);
+				Component name = item == Items.AIR
+						? Component.literal(entry.itemId())
+						: Component.translatable(item.getDescriptionId());
 				label = entry.customName() == null
 						? name
 						: Component.empty().append(name)
