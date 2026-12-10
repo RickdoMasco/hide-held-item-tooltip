@@ -34,13 +34,14 @@ public final class HHITCommands {
 				.executes(context -> toggle(context.getSource()))
 				.then(subcommand("on").executes(context -> setEnabled(context.getSource(), true)))
 				.then(subcommand("off").executes(context -> setEnabled(context.getSource(), false)))
+				.then(subcommand("settings").executes(context -> openSettings()))
 				.then(subcommand("blacklist")
 						.executes(context -> showBlacklistUsage(context.getSource()))
 						.then(subcommand("add").executes(context -> changeBlacklist(context.getSource(), true)))
 						.then(subcommand("remove").executes(context -> changeBlacklist(context.getSource(), false)))
 						.then(subcommand("list").executes(context -> listBlacklist(context.getSource())))
 						.then(unknownSubcommand(HHITCommands::showBlacklistUsage, "add", "remove", "list")))
-				.then(unknownSubcommand(HHITCommands::showUsage, "on", "off", "blacklist")));
+				.then(unknownSubcommand(HHITCommands::showUsage, "on", "off", "settings", "blacklist")));
 	}
 
 	/**
@@ -116,6 +117,11 @@ public final class HHITCommands {
 		return 1;
 	}
 
+	private static int openSettings() {
+		HHITModClient.requestSettingsScreen();
+		return 1;
+	}
+
 	private static int changeBlacklist(FabricClientCommandSource source, boolean add) {
 		ItemStack stack = source.getPlayer().getMainHandItem();
 		if (stack.isEmpty()) {
@@ -158,6 +164,7 @@ public final class HHITCommands {
 		source.sendFeedback(Component.literal("HHI(N)T: available commands").withStyle(ChatFormatting.GOLD));
 		usageLine(source, "/hhit", "toggle hiding");
 		usageLine(source, "/hhit on | off", "hide | show item names");
+		usageLine(source, "/hhit settings", "open the settings screen");
 		blacklistUsageLines(source);
 		return 0;
 	}

@@ -1,4 +1,7 @@
 {
   "key.category.hhitmod.hotkeys": "HHIT Mod",
-  "key.hhitmod.toggle": "Toggle held item tooltip"
+  "key.hhitmod.toggle": "Toggle held item tooltip",
+  "hhitmod.settings.title": "HHIT Settings",
+  "hhitmod.settings.hide.on": "Hide item names: ON",
+  "hhitmod.settings.hide.off": "Hide item names: OFF"
 }
