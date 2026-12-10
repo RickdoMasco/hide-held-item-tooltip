@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 
 public class HHITModClient implements ClientModInitializer {
 	private static final KeyMapping.Category HHIT_CATEGORY = KeyMapping.Category.register(HHITMod.id("hotkeys"));
-	static final String SAVE_FAILED_MESSAGE = "HHIT: could not save the setting, see the game log";
+	static final String SAVE_FAILED_KEY = "hhitmod.chat.save_failed";
 
 	private static HHITConfig config;
 	private static boolean hideHeldItemTooltip = true;
@@ -54,7 +54,7 @@ public class HHITModClient implements ClientModInitializer {
 			boolean saved = setHideHeldItemTooltipEnabled(!hideHeldItemTooltip);
 			showToggleFeedback(hideHeldItemTooltip);
 			if (!saved)
-				showMessage(Component.literal(SAVE_FAILED_MESSAGE).withStyle(ChatFormatting.RED));
+				showMessage(Component.translatable(SAVE_FAILED_KEY).withStyle(ChatFormatting.RED));
 		});
 
 		HHITMod.LOGGER.info("HHIT Mod client config loaded: hideHeldItemTooltip={}", hideHeldItemTooltip);
@@ -156,7 +156,7 @@ public class HHITModClient implements ClientModInitializer {
 	}
 
 	public static void showToggleFeedback(boolean enabled) {
-		showMessage(Component.literal(enabled ? "HHIT: tooltip hidden" : "HHIT: tooltip visible")
+		showMessage(Component.translatable(enabled ? "hhitmod.chat.hidden" : "hhitmod.chat.visible")
 				.withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
 	}
 
