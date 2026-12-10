@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -22,6 +23,7 @@ public class HHITModClient implements ClientModInitializer {
 	private static HHITConfig config;
 	private static boolean hideHeldItemTooltip = true;
 	private static HHITBlacklist blacklist = new HHITBlacklist();
+	private static boolean settingsScreenRequested;
 	private static final KeyMapping TOGGLE_KEY = new KeyMapping(
 			"key.hhitmod.toggle",
 			InputConstants.KEY_H,
@@ -38,6 +40,11 @@ public class HHITModClient implements ClientModInitializer {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> HHITCommands.register(dispatcher));
 		KeyMappingHelper.registerKeyMapping(TOGGLE_KEY);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			if (settingsScreenRequested) {
+				settingsScreenRequested = false;
+				openScreen(new HHITSettingsScreen(null));
+			}
+
 			if (!TOGGLE_KEY.consumeClick()) {
 				return;
 			}
@@ -53,6 +60,23 @@ public class HHITModClient implements ClientModInitializer {
 
 	public static boolean isHideHeldItemTooltipEnabled() {
 		return hideHeldItemTooltip;
+	}
+
+	/**
+	 * Opens the settings screen on the next client tick. Opening it straight from a chat command does not
+	 * work: the chat screen closes itself right after the command runs, taking the new screen with it.
+	 */
+	public static void requestSettingsScreen() {
+		settingsScreenRequested = true;
+	}
+
+	/** Shows a screen, or returns to the game for {@code null}. */
+	public static void openScreen(Screen screen) {
+		//? if >=26.2 {
+		/*Minecraft.getInstance().gui.setScreen(screen);
+		*///?} else {
+		Minecraft.getInstance().setScreen(screen);
+		//?}
 	}
 
 	/** Whether the name popup should be hidden for the given held item. */
