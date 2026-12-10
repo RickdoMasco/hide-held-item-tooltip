@@ -10,6 +10,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.ToIntFunction;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
@@ -24,7 +25,6 @@ import net.minecraft.world.item.ItemStack;
  * reject every server command. Subcommands below it are case-insensitive.
  */
 public final class HHITCommands {
-	private static final List<String> SUBCOMMANDS = List.of("on", "off", "blacklist");
 
 	private HHITCommands() {
 	}
@@ -35,26 +35,30 @@ public final class HHITCommands {
 				.then(subcommand("on").executes(context -> setEnabled(context.getSource(), true)))
 				.then(subcommand("off").executes(context -> setEnabled(context.getSource(), false)))
 				.then(subcommand("blacklist")
+						.executes(context -> showBlacklistUsage(context.getSource()))
 						.then(subcommand("add").executes(context -> changeBlacklist(context.getSource(), true)))
 						.then(subcommand("remove").executes(context -> changeBlacklist(context.getSource(), false)))
-						.then(subcommand("list").executes(context -> listBlacklist(context.getSource()))))
-				.then(RequiredArgumentBuilder.<FabricClientCommandSource, String>argument("unknown", unknownSubcommand())
-						.executes(context -> showUsage(context.getSource()))));
+						.then(subcommand("list").executes(context -> listBlacklist(context.getSource())))
+						.then(unknownSubcommand(HHITCommands::showBlacklistUsage, "add", "remove", "list")))
+				.then(unknownSubcommand(HHITCommands::showUsage, "on", "off", "blacklist")));
 	}
 
 	/**
-	 * Accepts any input that is not a known subcommand, so that a typo shows the usage hint instead of a
-	 * Brigadier error. Rejecting the real names keeps Brigadier's ambiguity check quiet.
+	 * Catches anything that is not one of the given subcommands and shows the usage, so a typo gets a
+	 * readable hint instead of a Brigadier error. Rejecting the real names keeps Brigadier's ambiguity
+	 * check quiet.
 	 */
-	private static ArgumentType<String> unknownSubcommand() {
-		return new ArgumentType<>() {
+	private static RequiredArgumentBuilder<FabricClientCommandSource, String> unknownSubcommand(
+			ToIntFunction<FabricClientCommandSource> usage, String... known) {
+		ArgumentType<String> type = new ArgumentType<>() {
 			@Override
 			public String parse(StringReader reader) throws CommandSyntaxException {
 				int start = reader.getCursor();
 				String input = reader.getRemaining();
 				String firstWord = input.split(" ", 2)[0];
-				if (SUBCOMMANDS.stream().anyMatch(firstWord::equalsIgnoreCase)) {
-					throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(reader);
+				for (String name : known) {
+					if (firstWord.equalsIgnoreCase(name))
+						throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(reader);
 				}
 				reader.setCursor(start + input.length());
 				return input;
@@ -65,6 +69,8 @@ public final class HHITCommands {
 				return List.of("?");
 			}
 		};
+		return RequiredArgumentBuilder.<FabricClientCommandSource, String>argument("unknown", type)
+				.executes(context -> usage.applyAsInt(context.getSource()));
 	}
 
 	/** A subcommand node that matches its name regardless of case. */
@@ -149,13 +155,27 @@ public final class HHITCommands {
 	}
 
 	private static int showUsage(FabricClientCommandSource source) {
-		source.sendFeedback(Component.literal("HHI(N)T: use \"/hhit\" to swap between hidden and visible tooltips")
-				.withStyle(ChatFormatting.RED));
-		source.sendFeedback(Component.literal("HHI(N)T: use \"/hhit on\" or \"/hhit off\" to pick an option")
-				.withStyle(ChatFormatting.RED));
-		source.sendFeedback(Component.literal("HHI(N)T: use \"/hhit blacklist add|remove|list\" to keep some names visible")
-				.withStyle(ChatFormatting.RED));
+		source.sendFeedback(Component.literal("HHI(N)T: available commands").withStyle(ChatFormatting.GOLD));
+		usageLine(source, "/hhit", "toggle hiding");
+		usageLine(source, "/hhit on | off", "hide | show item names");
+		blacklistUsageLines(source);
 		return 0;
+	}
+
+	private static int showBlacklistUsage(FabricClientCommandSource source) {
+		source.sendFeedback(Component.literal("HHI(N)T: blacklist commands").withStyle(ChatFormatting.GOLD));
+		blacklistUsageLines(source);
+		return 0;
+	}
+
+	private static void blacklistUsageLines(FabricClientCommandSource source) {
+		usageLine(source, "/hhit blacklist add | remove", "keep the held item's name visible");
+		usageLine(source, "/hhit blacklist list", "show the exceptions");
+	}
+
+	private static void usageLine(FabricClientCommandSource source, String command, String description) {
+		source.sendFeedback(Component.literal(" " + command).withStyle(ChatFormatting.AQUA)
+				.append(Component.literal(" - " + description).withStyle(ChatFormatting.GRAY)));
 	}
 
 	private static void showState(FabricClientCommandSource source, boolean hidden) {
