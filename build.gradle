@@ -6,6 +6,10 @@ plugins {
 version = "${project.mod_version}+${project.minecraft_version}"
 group = project.maven_group
 
+base {
+	archivesName = "hhitmod"
+}
+
 repositories {
 	// Add repositories to retrieve artifacts from in here.
 	// You should only use this when depending on other mods because
@@ -62,11 +66,12 @@ java {
 }
 
 jar {
-	def projectName = project.name
-	inputs.property "projectName", projectName
+	def archivesName = base.archivesName.get()
+	inputs.property "archivesName", archivesName
 
-	from("LICENSE") {
-		rename { "${it}_$projectName"}
+	// Stonecutter builds each version in versions/<minecraft>, so take LICENSE from the repository root.
+	from(rootProject.file("LICENSE")) {
+		rename { "${it}_$archivesName" }
 	}
 }
 

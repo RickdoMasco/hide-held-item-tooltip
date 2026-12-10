@@ -27,7 +27,11 @@ I cannot guarantee the policy of any specific server or anti-cheat system.
 
 ## Supported versions
 
-This repository is currently built and tested against Minecraft `26.1.2`.
+- Minecraft `26.1.2`
+- Minecraft `26.2`
+- Minecraft `26.3`
+
+All versions are built from the same source tree with [Stonecutter](https://stonecutter.kikugie.dev/).
 
 ## Build
 
@@ -37,7 +41,15 @@ On Windows, build the mod from the project root with:
 .\gradlew.bat build
 ```
 
-The compiled jar will be placed in `build/libs`.
+This builds one jar per Minecraft version in `versions/<minecraft>/build/libs`.
+
+To start the game for a single version, run for example:
+
+```powershell
+.\gradlew.bat :26.2:runClient
+```
+
+Version-specific code is marked with Stonecutter comments such as `//? if >=26.2 {`.
 
 ## Availability
 
