@@ -23,6 +23,7 @@ public class HHITModClient implements ClientModInitializer {
 	private static HHITConfig config;
 	private static boolean hideHeldItemTooltip = true;
 	private static HHITBlacklist blacklist = new HHITBlacklist();
+	private static HHITCategories categories = new HHITCategories();
 	private static boolean settingsScreenRequested;
 	private static final KeyMapping TOGGLE_KEY = new KeyMapping(
 			"key.hhitmod.toggle",
@@ -37,6 +38,7 @@ public class HHITModClient implements ClientModInitializer {
 		if (!config.contains(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY))
 			setHideHeldItemTooltipEnabled(hideHeldItemTooltip);
 		blacklist = HHITBlacklist.loadFrom(config);
+		categories = HHITCategories.loadFrom(config);
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> HHITCommands.register(dispatcher));
 		KeyMappingHelper.registerKeyMapping(TOGGLE_KEY);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -85,7 +87,9 @@ public class HHITModClient implements ClientModInitializer {
 
 	/** Whether the name popup should be hidden for the given held item. */
 	public static boolean shouldHideHeldItemTooltip(ItemStack stack) {
-		return hideHeldItemTooltip && !blacklist.matches(itemId(stack), customName(stack));
+		return hideHeldItemTooltip
+				&& categories.isHidden(HHITItemCategories.of(stack))
+				&& !blacklist.matches(itemId(stack), customName(stack));
 	}
 
 	public static List<HHITBlacklist.Entry> blacklistEntries() {
@@ -137,6 +141,17 @@ public class HHITModClient implements ClientModInitializer {
 	public static boolean setHideHeldItemTooltipEnabled(boolean enabled) {
 		hideHeldItemTooltip = enabled;
 		config.setBoolean(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY, enabled);
+		return config.save();
+	}
+
+	public static boolean isCategoryHidden(HideCategory category) {
+		return categories.isHidden(category);
+	}
+
+	/** Applies the category setting and saves it. Returns {@code false} if the config file could not be written. */
+	public static boolean setCategoryHidden(HideCategory category, boolean hide) {
+		categories.setHidden(category, hide);
+		categories.saveTo(config);
 		return config.save();
 	}
 

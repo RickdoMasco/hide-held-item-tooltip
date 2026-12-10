@@ -15,6 +15,7 @@ Use the following local commands in chat:
 - `/hhit on` forces the tooltip hidden
 - `/hhit off` forces the tooltip visible
 - `/hhit settings` opens the settings screen (also available from [Mod Menu](https://modrinth.com/mod/modmenu) if installed)
+- `/hhit category <name> [on | off]` hides or shows the names of one category: `tools`, `weapons`, `armor`, `blocks`, `food`, `other` (`/hhit category` lists them)
 - `/hhit blacklist add` keeps the name of the item in your main hand visible
 - `/hhit blacklist remove` removes that exception
 - `/hhit blacklist list` shows all exceptions
