@@ -13,7 +13,8 @@
     "icon": "assets/hhitmod/icon.png",
     "environment": "client",
     "entrypoints": {
-        "client": ["com.rickdomasco.hidehelditemtooltip.client.HHITModClient"]
+        "client": ["com.rickdomasco.hidehelditemtooltip.client.HHITModClient"],
+        "modmenu": ["com.rickdomasco.hidehelditemtooltip.client.HHITModMenu"]
     },
     "mixins": [
         {
@@ -26,5 +27,8 @@
         "minecraft": "~${minecraft_version}",
         "java": ">=25",
         "fabric-api": "*"
+    },
+    "suggests": {
+        "modmenu": "*"
     }
 }

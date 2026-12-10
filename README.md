@@ -14,7 +14,7 @@ Use the following local commands in chat:
 - `/hhit` toggles the setting
 - `/hhit on` forces the tooltip hidden
 - `/hhit off` forces the tooltip visible
-- `/hhit settings` opens the settings screen
+- `/hhit settings` opens the settings screen (also available from [Mod Menu](https://modrinth.com/mod/modmenu) if installed)
 - `/hhit blacklist add` keeps the name of the item in your main hand visible
 - `/hhit blacklist remove` removes that exception
 - `/hhit blacklist list` shows all exceptions
