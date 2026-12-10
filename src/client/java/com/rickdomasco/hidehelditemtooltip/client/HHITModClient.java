@@ -13,6 +13,9 @@ import net.minecraft.network.chat.Component;
 
 public class HHITModClient implements ClientModInitializer {
 	private static final KeyMapping.Category HHIT_CATEGORY = KeyMapping.Category.register(HHITMod.id("hotkeys"));
+	static final String SAVE_FAILED_MESSAGE = "HHIT: could not save the setting, see the game log";
+
+	private static HHITConfig config;
 	private static boolean hideHeldItemTooltip = true;
 	private static final KeyMapping TOGGLE_KEY = new KeyMapping(
 			"key.hhitmod.toggle",
@@ -21,7 +24,11 @@ public class HHITModClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		hideHeldItemTooltip = HHITConfig.loadHideHeldItemTooltip(hideHeldItemTooltip);
+		config = HHITConfig.createDefault();
+		config.load();
+		hideHeldItemTooltip = config.getBoolean(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY, hideHeldItemTooltip);
+		if (!config.contains(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY))
+			setHideHeldItemTooltipEnabled(hideHeldItemTooltip);
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> HHITCommands.register(dispatcher));
 		KeyMappingHelper.registerKeyMapping(TOGGLE_KEY);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -29,8 +36,10 @@ public class HHITModClient implements ClientModInitializer {
 				return;
 			}
 
-			boolean enabled = toggleHideHeldItemTooltip();
-			showToggleFeedback(enabled);
+			boolean saved = setHideHeldItemTooltipEnabled(!hideHeldItemTooltip);
+			showToggleFeedback(hideHeldItemTooltip);
+			if (!saved)
+				showMessage(Component.literal(SAVE_FAILED_MESSAGE).withStyle(ChatFormatting.RED));
 		});
 
 		HHITMod.LOGGER.info("HHIT Mod client config loaded: hideHeldItemTooltip={}", hideHeldItemTooltip);
@@ -40,23 +49,20 @@ public class HHITModClient implements ClientModInitializer {
 		return hideHeldItemTooltip;
 	}
 
-	public static boolean toggleHideHeldItemTooltip() {
-		setHideHeldItemTooltipEnabled(!hideHeldItemTooltip);
-		return hideHeldItemTooltip;
-	}
-
-	public static void setHideHeldItemTooltipEnabled(boolean enabled) {
+	/** Applies the setting and saves it. Returns {@code false} if the config file could not be written. */
+	public static boolean setHideHeldItemTooltipEnabled(boolean enabled) {
 		hideHeldItemTooltip = enabled;
-		HHITConfig.saveHideHeldItemTooltip(enabled);
+		config.setBoolean(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY, enabled);
+		return config.save();
 	}
 
 	public static void showToggleFeedback(boolean enabled) {
-		if (Minecraft.getInstance().player == null) {
-			return;
-		}
+		showMessage(Component.literal(enabled ? "HHIT: tooltip hidden" : "HHIT: tooltip visible")
+				.withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+	}
 
-		Minecraft.getInstance().player.sendSystemMessage(
-				Component.literal(enabled ? "HHIT: tooltip hidden" : "HHIT: tooltip visible")
-						.withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+	private static void showMessage(Component message) {
+		if (Minecraft.getInstance().player != null)
+			Minecraft.getInstance().player.sendSystemMessage(message);
 	}
 }
