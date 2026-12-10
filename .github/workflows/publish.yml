@@ -56,7 +56,14 @@ jobs:
           echo "type=$type" >> "$GITHUB_OUTPUT"
 
       - name: build
-        run: ./gradlew build --info --stacktrace
+        # Downloads from the Gradle Plugin Portal sometimes fail on CI; building has no side effects, so retry.
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew build && exit 0
+            echo "Build attempt $attempt failed, retrying" >&2
+            sleep 30
+          done
+          exit 1
 
       - name: create GitHub release
         if: env.DRY_RUN == 'false'
