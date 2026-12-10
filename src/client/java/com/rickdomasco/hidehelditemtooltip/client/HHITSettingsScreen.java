@@ -145,8 +145,13 @@ public class HHITSettingsScreen extends Screen {
 	}
 
 	@Override
+	//? if >=26.4 {
+	/*public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+	*///?} else {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+	//?}
 		if (list.children().isEmpty())
 			graphics.centeredText(this.font, Component.translatable("hhitmod.settings.blacklist.empty"),
 					this.width / 2, list.getY() + 12, 0xFFA0A0A0);
@@ -194,14 +199,22 @@ public class HHITSettingsScreen extends Screen {
 			}
 
 			@Override
+			//? if >=26.4 {
+			/*public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+			*///?} else {
 			public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered,
 					float partialTick) {
+			//?}
 				int x = getContentX();
 				int middle = getContentYMiddle();
 				graphics.item(icon, x, middle - 8);
 				graphics.text(HHITSettingsScreen.this.font, label, x + 22, middle - 4, 0xFFFFFFFF);
 				removeButton.setPosition(getContentRight() - removeButton.getWidth(), middle - 10);
+				//? if >=26.4 {
+				/*removeButton.extractRenderState(graphics);
+				*///?} else {
 				removeButton.extractRenderState(graphics, mouseX, mouseY, partialTick);
+				//?}
 			}
 
 			@Override

@@ -4,6 +4,9 @@ plugins {
 }
 
 version = "${project.mod_version}+${project.minecraft_version}"
+
+// Minecraft versions one jar runs on: the build version plus same-API patch releases (gradle.properties).
+def supportedGameVersions = project.game_versions.split(" ") as List
 group = project.maven_group
 
 base {
@@ -59,13 +62,18 @@ tasks.named('test') {
 processResources {
 	def version = project.version
 	def minecraftVersion = project.minecraft_version
+	// fabric.mod.json has "minecraft": ["${minecraft_dependency}"], so the source file stays valid JSON;
+	// this fills in the inside of that list, e.g. 26.1", "26.1.1", "26.1.2
+	def minecraftDependency = supportedGameVersions.join('", "')
 	def loaderVersion = project.loader_version
 	inputs.property "version", version
 	inputs.property "minecraft_version", minecraftVersion
+	inputs.property "minecraft_dependency", minecraftDependency
 	inputs.property "loader_version", loaderVersion
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version, "minecraft_version": minecraftVersion, "loader_version": loaderVersion
+		expand "version": version, "minecraft_version": minecraftVersion, "minecraft_dependency": minecraftDependency,
+				"loader_version": loaderVersion
 	}
 }
 
@@ -109,3 +117,4 @@ publishing {
 		// retrieving dependencies.
 	}
 }
+
