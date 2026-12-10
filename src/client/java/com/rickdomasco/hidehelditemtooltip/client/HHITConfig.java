@@ -4,55 +4,92 @@ import com.rickdomasco.hidehelditemtooltip.HHITMod;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
 
+/**
+ * Client configuration stored as a properties file, by default {@code config/hhitmod.properties}.
+ *
+ * <p>Values are kept in memory and written back with {@link #save()}, so keys this version does not
+ * know about are preserved. A file that cannot be read is moved aside to {@code <name>.broken} and the
+ * defaults are used, so a corrupted file never blocks saving new settings.
+ */
 public final class HHITConfig {
-	private static final Path CONFIG_FILE = FabricLoader.getInstance()
-			.getConfigDir()
-			.resolve(HHITMod.MOD_ID + ".properties");
+	public static final String HIDE_HELD_ITEM_TOOLTIP_KEY = "hideHeldItemTooltip";
 
-	private static final String HIDE_HELD_ITEM_TOOLTIP_KEY = "hideHeldItemTooltip";
+	private final Path file;
+	private final Properties properties = new Properties();
 
-	private HHITConfig() {
+	public HHITConfig(Path file) {
+		this.file = file;
 	}
 
-	public static boolean loadHideHeldItemTooltip(boolean defaultValue) {
-		if (Files.notExists(CONFIG_FILE)) {
-			saveHideHeldItemTooltip(defaultValue);
-			return defaultValue;
-		}
+	public static HHITConfig createDefault() {
+		return new HHITConfig(FabricLoader.getInstance().getConfigDir().resolve(HHITMod.MOD_ID + ".properties"));
+	}
 
-		Properties properties = new Properties();
+	/** Reads the file. Returns {@code false} if it existed but could not be read. */
+	public boolean load() {
+		properties.clear();
+		if (Files.notExists(file))
+			return true;
 
-		try (InputStream inputStream = Files.newInputStream(CONFIG_FILE)) {
+		try (InputStream inputStream = Files.newInputStream(file)) {
 			properties.load(inputStream);
-		} catch (IOException exception) {
-			HHITMod.LOGGER.warn(
-					"Failed to read HHIT config at {}. Using default value {}.",
-					CONFIG_FILE,
-					defaultValue,
-					exception);
-			return defaultValue;
+			return true;
+		} catch (IOException | IllegalArgumentException exception) {
+			properties.clear();
+			Path backup = file.resolveSibling(file.getFileName() + ".broken");
+			HHITMod.LOGGER.warn("Failed to read HHIT config at {}. Using defaults and moving it to {}.",
+					file, backup, exception);
+			try {
+				Files.move(file, backup, StandardCopyOption.REPLACE_EXISTING);
+			} catch (IOException moveException) {
+				HHITMod.LOGGER.warn("Failed to move the unreadable HHIT config to {}.", backup, moveException);
+			}
+			return false;
 		}
-
-		return Boolean.parseBoolean(
-				properties.getProperty(HIDE_HELD_ITEM_TOOLTIP_KEY, Boolean.toString(defaultValue)));
 	}
 
-	public static void saveHideHeldItemTooltip(boolean enabled) {
-		Properties properties = new Properties();
-		properties.setProperty(HIDE_HELD_ITEM_TOOLTIP_KEY, Boolean.toString(enabled));
+	public boolean contains(String key) {
+		return properties.containsKey(key);
+	}
 
+	public boolean getBoolean(String key, boolean defaultValue) {
+		String value = properties.getProperty(key);
+		return value == null ? defaultValue : Boolean.parseBoolean(value.trim());
+	}
+
+	public void setBoolean(String key, boolean value) {
+		properties.setProperty(key, Boolean.toString(value));
+	}
+
+	/** Writes the file through a temporary file, so a crash never leaves it half written. */
+	public boolean save() {
 		try {
-			Files.createDirectories(CONFIG_FILE.getParent());
-			try (OutputStream outputStream = Files.newOutputStream(CONFIG_FILE)) {
-				properties.store(outputStream, "HHIT Mod client configuration");
+			Path directory = file.toAbsolutePath().getParent();
+			Files.createDirectories(directory);
+			Path temporary = Files.createTempFile(directory, file.getFileName().toString(), ".tmp");
+			try {
+				try (OutputStream outputStream = Files.newOutputStream(temporary)) {
+					properties.store(outputStream, "HHIT Mod client configuration");
+				}
+				try {
+					Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+				} catch (AtomicMoveNotSupportedException exception) {
+					Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+				}
+			} finally {
+				Files.deleteIfExists(temporary);
 			}
+			return true;
 		} catch (IOException exception) {
-			HHITMod.LOGGER.warn("Failed to write HHIT config at {}.", CONFIG_FILE, exception);
+			HHITMod.LOGGER.warn("Failed to write HHIT config at {}.", file, exception);
+			return false;
 		}
 	}
 }

@@ -67,13 +67,16 @@ public final class HHITCommands {
 	}
 
 	private static int toggle(FabricClientCommandSource source) {
-		showState(source, HHITModClient.toggleHideHeldItemTooltip());
-		return 1;
+		return setEnabled(source, !HHITModClient.isHideHeldItemTooltipEnabled());
 	}
 
 	private static int setEnabled(FabricClientCommandSource source, boolean enabled) {
-		HHITModClient.setHideHeldItemTooltipEnabled(enabled);
+		boolean saved = HHITModClient.setHideHeldItemTooltipEnabled(enabled);
 		showState(source, enabled);
+		if (!saved) {
+			source.sendError(Component.literal(HHITModClient.SAVE_FAILED_MESSAGE));
+			return 0;
+		}
 		return 1;
 	}
 
