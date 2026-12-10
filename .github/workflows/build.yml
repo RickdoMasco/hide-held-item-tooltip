@@ -8,7 +8,7 @@ on:
   pull_request:
   push:
     # Pull request branches are already built by the pull_request event.
-    branches: [main, multiversion, 'mc-v*']
+    branches: [main]
 
 jobs:
   build:
@@ -26,8 +26,8 @@ jobs:
       - name: setup gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          # Only the long-lived branches write the cache; pull requests reuse it.
-          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/multiversion' }}
+          # Only main writes the cache; pull requests reuse it.
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: build
