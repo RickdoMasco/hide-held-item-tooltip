@@ -55,6 +55,14 @@ class HHITCommandsTest {
 	}
 
 	@Test
+	void commandTreeHasNoAmbiguities() {
+		List<String> ambiguities = new ArrayList<>();
+		dispatcher().findAmbiguities((parent, child, sibling, inputs) ->
+				ambiguities.add(child.getName() + " / " + sibling.getName() + " " + inputs));
+		assertEquals(List.of(), ambiguities);
+	}
+
+	@Test
 	void unknownSubcommandShowsUsage() throws CommandSyntaxException {
 		assertEquals("unknown", lastNode("hhit settings please"));
 		assertEquals(0, dispatcher().execute("hhit nope", source));

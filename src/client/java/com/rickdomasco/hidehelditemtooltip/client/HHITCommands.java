@@ -3,7 +3,6 @@ package com.rickdomasco.hidehelditemtooltip.client;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -24,6 +23,8 @@ import net.minecraft.network.chat.Component;
  * reject every server command. Subcommands below it are case-insensitive.
  */
 public final class HHITCommands {
+	private static final List<String> SUBCOMMANDS = List.of("on", "off");
+
 	private HHITCommands() {
 	}
 
@@ -32,9 +33,33 @@ public final class HHITCommands {
 				.executes(context -> toggle(context.getSource()))
 				.then(subcommand("on").executes(context -> setEnabled(context.getSource(), true)))
 				.then(subcommand("off").executes(context -> setEnabled(context.getSource(), false)))
-				// Registered last so that real subcommands win; anything else shows the usage.
-				.then(ClientCommands.argument("unknown", StringArgumentType.greedyString())
+				.then(RequiredArgumentBuilder.<FabricClientCommandSource, String>argument("unknown", unknownSubcommand())
 						.executes(context -> showUsage(context.getSource()))));
+	}
+
+	/**
+	 * Accepts any input that is not a known subcommand, so that a typo shows the usage hint instead of a
+	 * Brigadier error. Rejecting the real names keeps Brigadier's ambiguity check quiet.
+	 */
+	private static ArgumentType<String> unknownSubcommand() {
+		return new ArgumentType<>() {
+			@Override
+			public String parse(StringReader reader) throws CommandSyntaxException {
+				int start = reader.getCursor();
+				String input = reader.getRemaining();
+				String firstWord = input.split(" ", 2)[0];
+				if (SUBCOMMANDS.stream().anyMatch(firstWord::equalsIgnoreCase)) {
+					throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(reader);
+				}
+				reader.setCursor(start + input.length());
+				return input;
+			}
+
+			@Override
+			public List<String> getExamples() {
+				return List.of("?");
+			}
+		};
 	}
 
 	/** A subcommand node that matches its name regardless of case. */
