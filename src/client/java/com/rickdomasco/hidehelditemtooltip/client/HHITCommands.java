@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Registers the client-side {@code /hhit} command.
@@ -23,7 +24,7 @@ import net.minecraft.network.chat.Component;
  * reject every server command. Subcommands below it are case-insensitive.
  */
 public final class HHITCommands {
-	private static final List<String> SUBCOMMANDS = List.of("on", "off");
+	private static final List<String> SUBCOMMANDS = List.of("on", "off", "blacklist");
 
 	private HHITCommands() {
 	}
@@ -33,6 +34,10 @@ public final class HHITCommands {
 				.executes(context -> toggle(context.getSource()))
 				.then(subcommand("on").executes(context -> setEnabled(context.getSource(), true)))
 				.then(subcommand("off").executes(context -> setEnabled(context.getSource(), false)))
+				.then(subcommand("blacklist")
+						.then(subcommand("add").executes(context -> changeBlacklist(context.getSource(), true)))
+						.then(subcommand("remove").executes(context -> changeBlacklist(context.getSource(), false)))
+						.then(subcommand("list").executes(context -> listBlacklist(context.getSource()))))
 				.then(RequiredArgumentBuilder.<FabricClientCommandSource, String>argument("unknown", unknownSubcommand())
 						.executes(context -> showUsage(context.getSource()))));
 	}
@@ -105,10 +110,50 @@ public final class HHITCommands {
 		return 1;
 	}
 
+	private static int changeBlacklist(FabricClientCommandSource source, boolean add) {
+		ItemStack stack = source.getPlayer().getMainHandItem();
+		if (stack.isEmpty()) {
+			source.sendError(Component.literal("HHIT: hold an item in your main hand first"));
+			return 0;
+		}
+
+		String description = new HHITBlacklist.Entry(HHITModClient.itemId(stack), HHITModClient.customName(stack))
+				.description();
+		HHITModClient.BlacklistChange change = add
+				? HHITModClient.addToBlacklist(stack)
+				: HHITModClient.removeFromBlacklist(stack);
+		switch (change) {
+			case CHANGED -> source.sendFeedback(Component.literal(
+					(add ? "HHIT: the name of " : "HHIT: removed the exception for ") + description
+							+ (add ? " will stay visible" : ""))
+					.withStyle(ChatFormatting.GREEN));
+			case UNCHANGED -> source.sendFeedback(Component.literal(
+					(add ? "HHIT: already an exception: " : "HHIT: no exception for ") + description)
+					.withStyle(ChatFormatting.YELLOW));
+			case SAVE_FAILED -> source.sendError(Component.literal(HHITModClient.SAVE_FAILED_MESSAGE));
+		}
+		return change == HHITModClient.BlacklistChange.SAVE_FAILED ? 0 : 1;
+	}
+
+	private static int listBlacklist(FabricClientCommandSource source) {
+		List<HHITBlacklist.Entry> entries = HHITModClient.blacklistEntries();
+		if (entries.isEmpty()) {
+			source.sendFeedback(Component.literal("HHIT: no exceptions saved").withStyle(ChatFormatting.YELLOW));
+			return 1;
+		}
+
+		source.sendFeedback(Component.literal("HHIT: these names stay visible:").withStyle(ChatFormatting.YELLOW));
+		for (HHITBlacklist.Entry entry : entries)
+			source.sendFeedback(Component.literal("- " + entry.description()).withStyle(ChatFormatting.YELLOW));
+		return entries.size();
+	}
+
 	private static int showUsage(FabricClientCommandSource source) {
 		source.sendFeedback(Component.literal("HHI(N)T: use \"/hhit\" to swap between hidden and visible tooltips")
 				.withStyle(ChatFormatting.RED));
 		source.sendFeedback(Component.literal("HHI(N)T: use \"/hhit on\" or \"/hhit off\" to pick an option")
+				.withStyle(ChatFormatting.RED));
+		source.sendFeedback(Component.literal("HHI(N)T: use \"/hhit blacklist add|remove|list\" to keep some names visible")
 				.withStyle(ChatFormatting.RED));
 		return 0;
 	}

@@ -14,10 +14,17 @@ Use the following local commands in chat:
 - `/hhit` toggles the setting
 - `/hhit on` forces the tooltip hidden
 - `/hhit off` forces the tooltip visible
+- `/hhit blacklist add` keeps the name of the item in your main hand visible
+- `/hhit blacklist remove` removes that exception
+- `/hhit blacklist list` shows all exceptions
 
-Type `/hhit` in lowercase; the options after it (`on`, `off`) are case-insensitive.
+An exception for an item without a custom name applies to every item of that type.
+For a renamed item it applies only to items with exactly that name.
+You can also press `H` (configurable in Controls) to toggle the setting.
+
+Type `/hhit` in lowercase; the options after it are case-insensitive.
 All other commands are sent to the server as usual.
-Your preference is saved in `config/hhitmod.properties`.
+Your preferences and exceptions are saved in `config/hhitmod.properties`.
 
 ## Client safety
 
