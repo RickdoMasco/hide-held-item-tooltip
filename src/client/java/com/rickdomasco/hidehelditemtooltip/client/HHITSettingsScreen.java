@@ -1,6 +1,7 @@
 package com.rickdomasco.hidehelditemtooltip.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -32,6 +33,7 @@ public class HHITSettingsScreen extends Screen {
 	private final Screen parent;
 	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 	private Button hotkeyButton;
+	private final List<Button> categoryButtons = new ArrayList<>();
 	private BlacklistList list;
 	private boolean capturingHotkey;
 
@@ -54,6 +56,7 @@ public class HHITSettingsScreen extends Screen {
 		addRenderableWidget(Button.builder(hideLabel(), button -> {
 			HHITModClient.setHideHeldItemTooltipEnabled(!HHITModClient.isHideHeldItemTooltipEnabled());
 			button.setMessage(hideLabel());
+			updateCategoryButtons();
 		}).bounds(left, top, COLUMN_WIDTH, 20).build());
 
 		hotkeyButton = addRenderableWidget(Button.builder(hotkeyLabel(), button -> {
@@ -62,11 +65,26 @@ public class HHITSettingsScreen extends Screen {
 		}).bounds(left + COLUMN_WIDTH + GAP, top, COLUMN_WIDTH, 20).build());
 		hotkeyButton.setTooltip(Tooltip.create(Component.translatable("hhitmod.settings.hotkey.tooltip")));
 
-		addRenderableWidget(new StringWidget(left, top + 30, ROW_WIDTH, 9,
+		addRenderableWidget(new StringWidget(left, top + 28, ROW_WIDTH, 9,
+				Component.translatable("hhitmod.settings.categories"), this.font));
+		categoryButtons.clear();
+		int categoryWidth = (ROW_WIDTH - 2 * GAP) / 3;
+		for (HideCategory category : HideCategory.values()) {
+			int column = category.ordinal() % 3;
+			int row = category.ordinal() / 3;
+			Button button = Button.builder(categoryLabel(category), b -> {
+				HHITModClient.setCategoryHidden(category, !HHITModClient.isCategoryHidden(category));
+				b.setMessage(categoryLabel(category));
+			}).bounds(left + column * (categoryWidth + GAP), top + 40 + row * 24, categoryWidth, 20).build();
+			categoryButtons.add(addRenderableWidget(button));
+		}
+		updateCategoryButtons();
+
+		addRenderableWidget(new StringWidget(left, top + 94, ROW_WIDTH, 9,
 				Component.translatable("hhitmod.settings.blacklist"), this.font));
 
 		int addButtonY = this.height - layout.getFooterHeight() - 24;
-		int listY = top + 44;
+		int listY = top + 108;
 		list = addRenderableWidget(new BlacklistList(addButtonY - 4 - listY, listY));
 
 		Button addButton = addRenderableWidget(Button.builder(Component.translatable("hhitmod.settings.blacklist.add"),
@@ -78,6 +96,18 @@ public class HHITSettingsScreen extends Screen {
 		addButton.setTooltip(Tooltip.create(Component.translatable(addButton.active
 				? "hhitmod.settings.blacklist.add.tooltip"
 				: "hhitmod.settings.blacklist.add.empty")));
+	}
+
+	/** Category buttons only matter while hiding is on, so they are greyed out otherwise. */
+	private void updateCategoryButtons() {
+		for (Button button : categoryButtons)
+			button.active = HHITModClient.isHideHeldItemTooltipEnabled();
+	}
+
+	private static Component categoryLabel(HideCategory category) {
+		return Component.translatable(HHITModClient.isCategoryHidden(category)
+				? "hhitmod.settings.category.hidden"
+				: "hhitmod.settings.category.shown", Component.translatable(category.translationKey()));
 	}
 
 	private ItemStack heldItem() {

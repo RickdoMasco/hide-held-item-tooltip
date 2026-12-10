@@ -35,13 +35,14 @@ public final class HHITCommands {
 				.then(subcommand("on").executes(context -> setEnabled(context.getSource(), true)))
 				.then(subcommand("off").executes(context -> setEnabled(context.getSource(), false)))
 				.then(subcommand("settings").executes(context -> openSettings()))
+				.then(categoryCommand())
 				.then(subcommand("blacklist")
 						.executes(context -> showBlacklistUsage(context.getSource()))
 						.then(subcommand("add").executes(context -> changeBlacklist(context.getSource(), true)))
 						.then(subcommand("remove").executes(context -> changeBlacklist(context.getSource(), false)))
 						.then(subcommand("list").executes(context -> listBlacklist(context.getSource())))
 						.then(unknownSubcommand(HHITCommands::showBlacklistUsage, "add", "remove", "list")))
-				.then(unknownSubcommand(HHITCommands::showUsage, "on", "off", "settings", "blacklist")));
+				.then(unknownSubcommand(HHITCommands::showUsage, "on", "off", "settings", "category", "blacklist")));
 	}
 
 	/**
@@ -101,6 +102,48 @@ public final class HHITCommands {
 			}
 		};
 		return RequiredArgumentBuilder.argument(name, type);
+	}
+
+	private static RequiredArgumentBuilder<FabricClientCommandSource, String> categoryCommand() {
+		RequiredArgumentBuilder<FabricClientCommandSource, String> node = subcommand("category")
+				.executes(context -> showCategories(context.getSource()));
+		String[] ids = new String[HideCategory.values().length];
+		for (HideCategory category : HideCategory.values()) {
+			ids[category.ordinal()] = category.id();
+			node.then(subcommand(category.id())
+					.executes(context -> setCategoryHidden(context.getSource(), category,
+							!HHITModClient.isCategoryHidden(category)))
+					.then(subcommand("on").executes(context -> setCategoryHidden(context.getSource(), category, true)))
+					.then(subcommand("off").executes(context -> setCategoryHidden(context.getSource(), category, false))));
+		}
+		return node.then(unknownSubcommand(HHITCommands::showCategories, ids));
+	}
+
+	private static int setCategoryHidden(FabricClientCommandSource source, HideCategory category, boolean hide) {
+		boolean saved = HHITModClient.setCategoryHidden(category, hide);
+		source.sendFeedback(Component.literal("HHIT: " + category.id() + " names "
+				+ (hide ? "hidden" : "visible")).withStyle(hide ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+		if (!saved) {
+			source.sendError(Component.literal(HHITModClient.SAVE_FAILED_MESSAGE));
+			return 0;
+		}
+		return 1;
+	}
+
+	private static int showCategories(FabricClientCommandSource source) {
+		source.sendFeedback(Component.literal("HHI(N)T: categories").withStyle(ChatFormatting.GOLD));
+		for (HideCategory category : HideCategory.values()) {
+			boolean hidden = HHITModClient.isCategoryHidden(category);
+			source.sendFeedback(Component.literal(" " + category.id()).withStyle(ChatFormatting.AQUA)
+					.append(Component.literal(hidden ? " - hidden" : " - visible")
+							.withStyle(hidden ? ChatFormatting.GREEN : ChatFormatting.YELLOW)));
+		}
+		categoryUsageLine(source);
+		return 0;
+	}
+
+	private static void categoryUsageLine(FabricClientCommandSource source) {
+		usageLine(source, "/hhit category <name> [on | off]", "hide | show names of one category");
 	}
 
 	private static int toggle(FabricClientCommandSource source) {
@@ -165,6 +208,7 @@ public final class HHITCommands {
 		usageLine(source, "/hhit", "toggle hiding");
 		usageLine(source, "/hhit on | off", "hide | show item names");
 		usageLine(source, "/hhit settings", "open the settings screen");
+		categoryUsageLine(source);
 		blacklistUsageLines(source);
 		return 0;
 	}
