@@ -1,5 +1,6 @@
 # Publishes a release when a tag like v1.1.0 is pushed: builds every Minecraft version, creates the
 # GitHub release with the jars and uploads each jar to Modrinth.
+# Release notes come from changelog/<mod_version>.md when that file exists, otherwise GitHub generates them.
 # Pull requests that touch the publishing setup, and manual runs (Actions > publish > Run workflow), do a
 # dry run: build and print what would be sent to Modrinth, without publishing anything.
 name: publish
@@ -13,6 +14,7 @@ on:
       - 'build.gradle'
       - 'gradle.properties'
       - 'versions/**'
+      - 'changelog/**'
 
 jobs:
   publish:
@@ -59,6 +61,9 @@ jobs:
             *) type=release ;;
           esac
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -f "changelog/$version.md" ]; then
+            echo "notes=changelog/$version.md" >> "$GITHUB_OUTPUT"
+          fi
           echo "type=$type" >> "$GITHUB_OUTPUT"
 
       - name: build
@@ -77,6 +82,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           prerelease=""
+          notes="--generate-notes"
+          [ -n "${{ steps.version.outputs.notes }}" ] && notes="--notes-file ${{ steps.version.outputs.notes }}"
           [ "${{ steps.version.outputs.type }}" != release ] && prerelease="--prerelease"
           jars=$(ls versions/*/build/libs/*.jar | grep -v -- '-sources.jar')
           # A rerun after a failed Modrinth upload finds the release already there: just refresh its jars.
@@ -84,13 +91,15 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" $jars --clobber
           else
             gh release create "$GITHUB_REF_NAME" --title "HHIT ${{ steps.version.outputs.version }}" \
-              --generate-notes $prerelease $jars
+              $notes $prerelease $jars
           fi
 
       - name: read changelog
         run: |
           if [ "$DRY_RUN" = false ]; then
             notes=$(gh release view "$GITHUB_REF_NAME" --json body -q .body)
+          elif [ -n "${{ steps.version.outputs.notes }}" ]; then
+            notes=$(cat "${{ steps.version.outputs.notes }}")
           else
             notes="Dry run"
           fi
