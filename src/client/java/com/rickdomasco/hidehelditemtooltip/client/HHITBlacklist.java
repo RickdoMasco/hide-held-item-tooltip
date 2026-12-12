@@ -77,10 +77,5 @@ public final class HHITBlacklist {
 		public Entry {
 			Objects.requireNonNull(itemId);
 		}
-
-		/** For chat messages, e.g. {@code minecraft:stick named "Builder's wand"}. */
-		public String description() {
-			return customName == null ? itemId : itemId + " named \"" + customName + "\"";
-		}
 	}
 }
