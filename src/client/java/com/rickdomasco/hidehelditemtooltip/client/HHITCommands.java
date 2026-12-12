@@ -248,7 +248,7 @@ public final class HHITCommands {
 	}
 
 	/** The item's name in the player's language, plus its custom name if the entry has one. */
-	private static Component describe(HHITBlacklist.Entry entry) {
+	static Component describe(HHITBlacklist.Entry entry) {
 		Identifier id = Identifier.tryParse(entry.itemId());
 		Component item = id != null && BuiltInRegistries.ITEM.containsKey(id)
 				? new ItemStack(BuiltInRegistries.ITEM.getValue(id)).getItemName()

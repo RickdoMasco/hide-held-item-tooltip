@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
@@ -57,7 +58,7 @@ public class HHITSettingsScreen extends Screen {
 		int top = layout.getHeaderHeight() + 4;
 
 		addRenderableWidget(Button.builder(hideLabel(), button -> {
-			HHITModClient.setHideHeldItemTooltipEnabled(!HHITModClient.isHideHeldItemTooltipEnabled());
+			reportSave(HHITModClient.setHideHeldItemTooltipEnabled(!HHITModClient.isHideHeldItemTooltipEnabled()));
 			button.setMessage(hideLabel());
 			updateCategoryButtons();
 		}).bounds(left, top, COLUMN_WIDTH, 20).build());
@@ -76,13 +77,13 @@ public class HHITSettingsScreen extends Screen {
 			int column = category.ordinal() % 3;
 			int row = category.ordinal() / 3;
 			Button button = Button.builder(categoryLabel(category), b -> {
-				HHITModClient.setCategoryHidden(category, !HHITModClient.isCategoryHidden(category));
+				reportSave(HHITModClient.setCategoryHidden(category, !HHITModClient.isCategoryHidden(category)));
 				b.setMessage(categoryLabel(category));
 			}).bounds(left + column * (categoryWidth + GAP), top + 40 + row * 24, categoryWidth, 20).build();
 			categoryButtons.add(addRenderableWidget(button));
 		}
 		Button renamedButton = addRenderableWidget(Button.builder(renamedLabel(), button -> {
-			HHITModClient.setShowRenamedItemsEnabled(!HHITModClient.isShowRenamedItemsEnabled());
+			reportSave(HHITModClient.setShowRenamedItemsEnabled(!HHITModClient.isShowRenamedItemsEnabled()));
 			button.setMessage(renamedLabel());
 		}).bounds(left, top + 88, ROW_WIDTH, 20).build());
 		renamedButton.setTooltip(Tooltip.create(Component.translatable("hhitmod.settings.renamed.tooltip")));
@@ -98,7 +99,14 @@ public class HHITSettingsScreen extends Screen {
 
 		Button addButton = addRenderableWidget(Button.builder(Component.translatable("hhitmod.settings.blacklist.add"),
 				button -> {
-					HHITModClient.addToBlacklist(heldItem());
+					ItemStack held = heldItem();
+					HHITModClient.BlacklistChange change = HHITModClient.addToBlacklist(held);
+					if (change == HHITModClient.BlacklistChange.UNCHANGED)
+						showFeedback(Component.translatable("hhitmod.chat.blacklist.already",
+								HHITCommands.describe(new HHITBlacklist.Entry(HHITModClient.itemId(held),
+										HHITModClient.customName(held)))));
+					else if (change == HHITModClient.BlacklistChange.SAVE_FAILED)
+						showSaveFailed();
 					list.refresh();
 				}).bounds(left, addButtonY, COLUMN_WIDTH, 20).build());
 		addButton.active = !heldItem().isEmpty();
@@ -111,6 +119,33 @@ public class HHITSettingsScreen extends Screen {
 	private void updateCategoryButtons() {
 		for (Button button : categoryButtons)
 			button.active = HHITModClient.isHideHeldItemTooltipEnabled();
+	}
+
+	/**
+	 * Reports the result of a setting change. A failed save keeps the button's new state but warns that
+	 * it will be lost on restart.
+	 */
+	private void reportSave(boolean saved) {
+		if (!saved)
+			showSaveFailed();
+	}
+
+	private void showSaveFailed() {
+		showFeedback(Component.translatable(HHITModClient.SAVE_FAILED_KEY));
+	}
+
+	/**
+	 * Shows feedback as a toast, so long messages wrap on every supported version and nothing covers the
+	 * blacklist. The screen can be opened from the title screen, where a chat message would not be seen.
+	 */
+	private void showFeedback(Component message) {
+		Component title = Component.translatable("hhitmod.settings.title");
+		SystemToast.SystemToastId id = new SystemToast.SystemToastId();
+		//? if >=26.2 {
+		/*SystemToast.add(this.minecraft.gui.toastManager(), id, title, message);
+		*///?} else {
+		this.minecraft.getToastManager().addToast(SystemToast.multiline(this.minecraft, id, title, message));
+		//?}
 	}
 
 	private static Component categoryLabel(HideCategory category) {
@@ -210,7 +245,11 @@ public class HHITSettingsScreen extends Screen {
 						: Component.empty().append(name)
 								.append(Component.literal(" \"" + entry.customName() + "\"").withStyle(ChatFormatting.GRAY));
 				removeButton = Button.builder(Component.translatable("hhitmod.settings.blacklist.remove"), button -> {
-					HHITModClient.removeFromBlacklist(entry);
+					HHITModClient.BlacklistChange change = HHITModClient.removeFromBlacklist(entry);
+					if (change == HHITModClient.BlacklistChange.UNCHANGED)
+						showFeedback(Component.translatable("hhitmod.chat.blacklist.missing", label));
+					else if (change == HHITModClient.BlacklistChange.SAVE_FAILED)
+						showSaveFailed();
 					refresh();
 				}).width(60).build();
 				if (entry.customName() != null && !icon.isEmpty())
