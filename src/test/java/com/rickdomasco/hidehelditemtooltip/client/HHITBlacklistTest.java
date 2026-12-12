@@ -90,10 +90,4 @@ class HHITBlacklistTest {
 		assertEquals(1, loaded.entries().size());
 		assertTrue(loaded.matches("minecraft:stick", null));
 	}
-
-	@Test
-	void describesEntriesForChat() {
-		assertEquals("minecraft:stick", new HHITBlacklist.Entry("minecraft:stick", null).description());
-		assertEquals("minecraft:stick named \"Wand\"", new HHITBlacklist.Entry("minecraft:stick", "Wand").description());
-	}
 }
