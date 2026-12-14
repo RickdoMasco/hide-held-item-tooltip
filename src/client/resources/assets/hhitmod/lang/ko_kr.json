@@ -6,6 +6,8 @@
   "hhitmod.settings.hotkey": "단축키",
   "hhitmod.settings.hotkey.tooltip": "클릭한 다음 숨기기를 전환할 키를 누르세요. Esc를 누르면 취소됩니다.",
   "hhitmod.settings.categories": "이름을 숨길 종류",
+  "hhitmod.settings.renamed": "이름을 바꾼 아이템 항상 표시",
+  "hhitmod.settings.renamed.tooltip": "모루 등으로 이름을 붙인 아이템은 항상 이름을 표시합니다",
   "hhitmod.settings.blacklist": "항상 표시 (블랙리스트)",
   "hhitmod.settings.blacklist.empty": "아직 아이템이 없습니다. 아이템을 들고 \"손에 든 아이템 추가\"를 누르세요.",
   "hhitmod.settings.blacklist.add": "손에 든 아이템 추가",
@@ -31,6 +33,8 @@
   "hhitmod.chat.entry.named": "\"%2$s\"(이)라는 이름의 %1$s",
   "hhitmod.chat.category.hidden": "HHIT: %s 이름 숨김",
   "hhitmod.chat.category.visible": "HHIT: %s 이름 표시",
+  "hhitmod.chat.renamed.shown": "HHIT: 이름을 바꾼 아이템의 이름 항상 표시",
+  "hhitmod.chat.renamed.default": "HHIT: 이름을 바꾼 아이템은 다른 설정을 따릅니다",
   "hhitmod.usage.header": "HHI(N)T: 사용 가능한 명령어",
   "hhitmod.usage.blacklist_header": "HHI(N)T: 블랙리스트 명령어",
   "hhitmod.usage.categories": "HHI(N)T: 종류",
@@ -40,6 +44,7 @@
   "hhitmod.usage.on_off": "아이템 이름 숨기기 | 표시",
   "hhitmod.usage.settings": "설정 화면 열기",
   "hhitmod.usage.category": "한 종류의 이름 숨기기 | 표시",
+  "hhitmod.usage.renamed": "이름을 바꾼 아이템의 이름 항상 표시",
   "hhitmod.usage.blacklist_add": "손에 든 아이템의 이름을 계속 표시",
   "hhitmod.usage.blacklist_list": "예외 목록 보기"
 }

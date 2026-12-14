@@ -21,6 +21,7 @@ import net.fabricmc.loader.api.FabricLoader;
  */
 public final class HHITConfig {
 	public static final String HIDE_HELD_ITEM_TOOLTIP_KEY = "hideHeldItemTooltip";
+	public static final String SHOW_RENAMED_ITEMS_KEY = "showRenamedItems";
 
 	private final Path file;
 	private final Properties properties = new Properties();

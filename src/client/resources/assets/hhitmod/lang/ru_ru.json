@@ -6,6 +6,8 @@
   "hhitmod.settings.hotkey": "Горячая клавиша",
   "hhitmod.settings.hotkey.tooltip": "Нажмите, затем нажмите клавишу переключения скрытия. Escape — отмена.",
   "hhitmod.settings.categories": "Скрывать названия",
+  "hhitmod.settings.renamed": "Всегда показывать переименованные",
+  "hhitmod.settings.renamed.tooltip": "Предметы с собственным названием, например заданным на наковальне, всегда показывают его",
   "hhitmod.settings.blacklist": "Всегда видимые (чёрный список)",
   "hhitmod.settings.blacklist.empty": "Предметов пока нет. Возьмите предмет в руку и нажмите «Добавить предмет в руке».",
   "hhitmod.settings.blacklist.add": "Добавить предмет в руке",
@@ -31,6 +33,8 @@
   "hhitmod.chat.entry.named": "%s с именем «%s»",
   "hhitmod.chat.category.hidden": "HHIT: названия скрыты: %s",
   "hhitmod.chat.category.visible": "HHIT: названия видны: %s",
+  "hhitmod.chat.renamed.shown": "HHIT: названия переименованных предметов всегда видны",
+  "hhitmod.chat.renamed.default": "HHIT: переименованные предметы подчиняются остальным настройкам",
   "hhitmod.usage.header": "HHI(N)T: доступные команды",
   "hhitmod.usage.blacklist_header": "HHI(N)T: команды чёрного списка",
   "hhitmod.usage.categories": "HHI(N)T: категории",
@@ -40,6 +44,7 @@
   "hhitmod.usage.on_off": "скрыть | показать названия предметов",
   "hhitmod.usage.settings": "открыть настройки",
   "hhitmod.usage.category": "скрыть | показать названия одной категории",
+  "hhitmod.usage.renamed": "всегда показывать названия переименованных предметов",
   "hhitmod.usage.blacklist_add": "оставить видимым название предмета в руке",
   "hhitmod.usage.blacklist_list": "показать исключения"
 }

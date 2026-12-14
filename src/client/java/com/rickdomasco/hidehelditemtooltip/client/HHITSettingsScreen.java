@@ -81,13 +81,19 @@ public class HHITSettingsScreen extends Screen {
 			}).bounds(left + column * (categoryWidth + GAP), top + 40 + row * 24, categoryWidth, 20).build();
 			categoryButtons.add(addRenderableWidget(button));
 		}
+		Button renamedButton = addRenderableWidget(Button.builder(renamedLabel(), button -> {
+			HHITModClient.setShowRenamedItemsEnabled(!HHITModClient.isShowRenamedItemsEnabled());
+			button.setMessage(renamedLabel());
+		}).bounds(left, top + 88, ROW_WIDTH, 20).build());
+		renamedButton.setTooltip(Tooltip.create(Component.translatable("hhitmod.settings.renamed.tooltip")));
+		categoryButtons.add(renamedButton);
 		updateCategoryButtons();
 
-		addRenderableWidget(new StringWidget(left, top + 94, ROW_WIDTH, 9,
+		addRenderableWidget(new StringWidget(left, top + 118, ROW_WIDTH, 9,
 				Component.translatable("hhitmod.settings.blacklist"), this.font));
 
 		int addButtonY = this.height - layout.getFooterHeight() - 24;
-		int listY = top + 108;
+		int listY = top + 132;
 		list = addRenderableWidget(new BlacklistList(addButtonY - 4 - listY, listY));
 
 		Button addButton = addRenderableWidget(Button.builder(Component.translatable("hhitmod.settings.blacklist.add"),
@@ -101,7 +107,7 @@ public class HHITSettingsScreen extends Screen {
 				: "hhitmod.settings.blacklist.add.empty")));
 	}
 
-	/** Category buttons only matter while hiding is on, so they are greyed out otherwise. */
+	/** Category and renamed-item buttons only matter while hiding is on, so they are greyed out otherwise. */
 	private void updateCategoryButtons() {
 		for (Button button : categoryButtons)
 			button.active = HHITModClient.isHideHeldItemTooltipEnabled();
@@ -110,6 +116,11 @@ public class HHITSettingsScreen extends Screen {
 	private static Component categoryLabel(HideCategory category) {
 		return CommonComponents.optionStatus(Component.translatable(category.translationKey()),
 				HHITModClient.isCategoryHidden(category));
+	}
+
+	private static Component renamedLabel() {
+		return CommonComponents.optionStatus(Component.translatable("hhitmod.settings.renamed"),
+				HHITModClient.isShowRenamedItemsEnabled());
 	}
 
 	private ItemStack heldItem() {

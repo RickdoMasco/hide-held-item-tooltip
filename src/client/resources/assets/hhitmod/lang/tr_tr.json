@@ -6,6 +6,8 @@
   "hhitmod.settings.hotkey": "Kısayol tuşu",
   "hhitmod.settings.hotkey.tooltip": "Tıklayın, sonra gizlemeyi açıp kapatan tuşa basın. Escape iptal eder.",
   "hhitmod.settings.categories": "Adları gizlenenler",
+  "hhitmod.settings.renamed": "Yeniden adlandırılanları hep göster",
+  "hhitmod.settings.renamed.tooltip": "Özel adı olan eşyalar, örneğin örsle adlandırılanlar, adlarını her zaman gösterir",
   "hhitmod.settings.blacklist": "Her zaman görünür (kara liste)",
   "hhitmod.settings.blacklist.empty": "Henüz eşya yok. Birini elinde tut ve \"Eldekini ekle\"ye bas.",
   "hhitmod.settings.blacklist.add": "Eldekini ekle",
@@ -31,6 +33,8 @@
   "hhitmod.chat.entry.named": "\"%2$s\" adlı %1$s",
   "hhitmod.chat.category.hidden": "HHIT: adlar gizlendi: %s",
   "hhitmod.chat.category.visible": "HHIT: adlar görünür: %s",
+  "hhitmod.chat.renamed.shown": "HHIT: yeniden adlandırılan eşyaların adları hep görünür",
+  "hhitmod.chat.renamed.default": "HHIT: yeniden adlandırılan eşyalar diğer ayarlara uyar",
   "hhitmod.usage.header": "HHI(N)T: kullanılabilir komutlar",
   "hhitmod.usage.blacklist_header": "HHI(N)T: kara liste komutları",
   "hhitmod.usage.categories": "HHI(N)T: kategoriler",
@@ -40,6 +44,7 @@
   "hhitmod.usage.on_off": "eşya adlarını gizle | göster",
   "hhitmod.usage.settings": "ayarları aç",
   "hhitmod.usage.category": "bir kategorinin adlarını gizle | göster",
+  "hhitmod.usage.renamed": "yeniden adlandırılan eşyaların adlarını hep göster",
   "hhitmod.usage.blacklist_add": "eldeki eşyanın adını görünür tut",
   "hhitmod.usage.blacklist_list": "istisnaları göster"
 }

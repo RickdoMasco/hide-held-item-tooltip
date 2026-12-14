@@ -6,6 +6,8 @@
   "hhitmod.settings.hotkey": "快捷鍵",
   "hhitmod.settings.hotkey.tooltip": "點擊後按下用於切換隱藏的按鍵。按 Esc 取消。",
   "hhitmod.settings.categories": "隱藏名稱的類別",
+  "hhitmod.settings.renamed": "一律顯示重新命名的物品",
+  "hhitmod.settings.renamed.tooltip": "有自訂名稱（例如用鐵砧命名）的物品一律顯示名稱",
   "hhitmod.settings.blacklist": "永遠顯示（黑名單）",
   "hhitmod.settings.blacklist.empty": "尚無物品。手持一個物品並點擊「加入手持物品」。",
   "hhitmod.settings.blacklist.add": "加入手持物品",
@@ -31,6 +33,8 @@
   "hhitmod.chat.entry.named": "名為「%2$s」的%1$s",
   "hhitmod.chat.category.hidden": "HHIT：已隱藏 %s 的名稱",
   "hhitmod.chat.category.visible": "HHIT：已顯示 %s 的名稱",
+  "hhitmod.chat.renamed.shown": "HHIT：重新命名物品的名稱一律顯示",
+  "hhitmod.chat.renamed.default": "HHIT：重新命名的物品依照其他設定",
   "hhitmod.usage.header": "HHI(N)T：可用指令",
   "hhitmod.usage.blacklist_header": "HHI(N)T：黑名單指令",
   "hhitmod.usage.categories": "HHI(N)T：類別",
@@ -40,6 +44,7 @@
   "hhitmod.usage.on_off": "隱藏 | 顯示物品名稱",
   "hhitmod.usage.settings": "開啟設定",
   "hhitmod.usage.category": "隱藏 | 顯示某一類別的名稱",
+  "hhitmod.usage.renamed": "一律顯示重新命名物品的名稱",
   "hhitmod.usage.blacklist_add": "讓手持物品的名稱保持可見",
   "hhitmod.usage.blacklist_list": "顯示例外清單"
 }

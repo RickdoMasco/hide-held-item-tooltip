@@ -6,6 +6,8 @@
   "hhitmod.settings.hotkey": "Skrót klawiszowy",
   "hhitmod.settings.hotkey.tooltip": "Kliknij, a potem naciśnij klawisz przełączający ukrywanie. Escape anuluje.",
   "hhitmod.settings.categories": "Ukrywaj nazwy",
+  "hhitmod.settings.renamed": "Zawsze pokazuj przemianowane",
+  "hhitmod.settings.renamed.tooltip": "Przedmioty z własną nazwą, np. nadaną na kowadle, zawsze pokazują nazwę",
   "hhitmod.settings.blacklist": "Zawsze widoczne (czarna lista)",
   "hhitmod.settings.blacklist.empty": "Brak przedmiotów. Weź jeden do ręki i naciśnij \"Dodaj trzymany przedmiot\".",
   "hhitmod.settings.blacklist.add": "Dodaj trzymany przedmiot",
@@ -31,6 +33,8 @@
   "hhitmod.chat.entry.named": "%s o nazwie \"%s\"",
   "hhitmod.chat.category.hidden": "HHIT: nazwy ukryte: %s",
   "hhitmod.chat.category.visible": "HHIT: nazwy widoczne: %s",
+  "hhitmod.chat.renamed.shown": "HHIT: nazwy przemianowanych przedmiotów zawsze widoczne",
+  "hhitmod.chat.renamed.default": "HHIT: przemianowane przedmioty podlegają pozostałym ustawieniom",
   "hhitmod.usage.header": "HHI(N)T: dostępne komendy",
   "hhitmod.usage.blacklist_header": "HHI(N)T: komendy czarnej listy",
   "hhitmod.usage.categories": "HHI(N)T: kategorie",
@@ -40,6 +44,7 @@
   "hhitmod.usage.on_off": "ukryj | pokaż nazwy przedmiotów",
   "hhitmod.usage.settings": "otwórz ustawienia",
   "hhitmod.usage.category": "ukryj | pokaż nazwy jednej kategorii",
+  "hhitmod.usage.renamed": "zawsze pokazuj nazwy przemianowanych przedmiotów",
   "hhitmod.usage.blacklist_add": "zostaw widoczną nazwę trzymanego przedmiotu",
   "hhitmod.usage.blacklist_list": "pokaż wyjątki"
 }

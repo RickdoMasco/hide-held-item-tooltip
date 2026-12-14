@@ -58,6 +58,8 @@ class HHITCommandsTest {
 		assertEquals("settings", lastNode("hhit Settings"));
 		assertEquals("off", lastNode("hhit category Tools OFF"));
 		assertEquals("food", lastNode("hhit CATEGORY food"));
+		assertEquals("renamed", lastNode("hhit Renamed"));
+		assertEquals("on", lastNode("hhit renamed ON"));
 		assertEquals("unknown", lastNode("hhit category swords"), "a wrong category name shows the categories");
 	}
 

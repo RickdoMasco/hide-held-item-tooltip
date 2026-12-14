@@ -6,6 +6,8 @@
   "hhitmod.settings.hotkey": "Hotkey",
   "hhitmod.settings.hotkey.tooltip": "Klicken, dann die Taste drücken, die das Ausblenden umschaltet. Escape bricht ab.",
   "hhitmod.settings.categories": "Namen ausblenden für",
+  "hhitmod.settings.renamed": "Umbenannte Gegenstände immer zeigen",
+  "hhitmod.settings.renamed.tooltip": "Gegenstände mit eigenem Namen, z. B. vom Amboss, zeigen ihren Namen immer an",
   "hhitmod.settings.blacklist": "Immer sichtbar (Blacklist)",
   "hhitmod.settings.blacklist.empty": "Noch keine Gegenstände. Halte einen in der Hand und drücke \"Gehaltenen hinzufügen\".",
   "hhitmod.settings.blacklist.add": "Gehaltenen hinzufügen",
@@ -31,6 +33,8 @@
   "hhitmod.chat.entry.named": "%s namens \"%s\"",
   "hhitmod.chat.category.hidden": "HHIT: Namen ausgeblendet für %s",
   "hhitmod.chat.category.visible": "HHIT: Namen sichtbar für %s",
+  "hhitmod.chat.renamed.shown": "HHIT: Namen umbenannter Gegenstände immer sichtbar",
+  "hhitmod.chat.renamed.default": "HHIT: umbenannte Gegenstände folgen den anderen Einstellungen",
   "hhitmod.usage.header": "HHI(N)T: Verfügbare Befehle",
   "hhitmod.usage.blacklist_header": "HHI(N)T: Blacklist-Befehle",
   "hhitmod.usage.categories": "HHI(N)T: Kategorien",
@@ -40,6 +44,7 @@
   "hhitmod.usage.on_off": "Gegenstandsnamen aus- | einblenden",
   "hhitmod.usage.settings": "Einstellungen öffnen",
   "hhitmod.usage.category": "Namen einer Kategorie aus- | einblenden",
+  "hhitmod.usage.renamed": "Namen umbenannter Gegenstände immer anzeigen",
   "hhitmod.usage.blacklist_add": "Namen des gehaltenen Gegenstands sichtbar lassen",
   "hhitmod.usage.blacklist_list": "Ausnahmen anzeigen"
 }

@@ -6,6 +6,8 @@
   "hhitmod.settings.hotkey": "Atalho",
   "hhitmod.settings.hotkey.tooltip": "Clique e pressione a tecla que ativa ou desativa a ocultação. Esc cancela.",
   "hhitmod.settings.categories": "Ocultar nomes de",
+  "hhitmod.settings.renamed": "Sempre mostrar itens renomeados",
+  "hhitmod.settings.renamed.tooltip": "Itens com nome personalizado, por exemplo dado na bigorna, sempre mostram o nome",
   "hhitmod.settings.blacklist": "Sempre visíveis (lista negra)",
   "hhitmod.settings.blacklist.empty": "Nenhum item ainda. Segure um e clique em \"Adicionar item na mão\".",
   "hhitmod.settings.blacklist.add": "Adicionar item na mão",
@@ -31,6 +33,8 @@
   "hhitmod.chat.entry.named": "%s chamado \"%s\"",
   "hhitmod.chat.category.hidden": "HHIT: nomes ocultos para %s",
   "hhitmod.chat.category.visible": "HHIT: nomes visíveis para %s",
+  "hhitmod.chat.renamed.shown": "HHIT: nomes de itens renomeados sempre visíveis",
+  "hhitmod.chat.renamed.default": "HHIT: itens renomeados seguem as outras configurações",
   "hhitmod.usage.header": "HHI(N)T: comandos disponíveis",
   "hhitmod.usage.blacklist_header": "HHI(N)T: comandos da lista negra",
   "hhitmod.usage.categories": "HHI(N)T: categorias",
@@ -40,6 +44,7 @@
   "hhitmod.usage.on_off": "ocultar | mostrar nomes de itens",
   "hhitmod.usage.settings": "abrir as configurações",
   "hhitmod.usage.category": "ocultar | mostrar nomes de uma categoria",
+  "hhitmod.usage.renamed": "sempre mostrar o nome de itens renomeados",
   "hhitmod.usage.blacklist_add": "manter visível o nome do item na mão",
   "hhitmod.usage.blacklist_list": "mostrar as exceções"
 }

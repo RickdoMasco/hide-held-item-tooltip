@@ -6,6 +6,8 @@
   "hhitmod.settings.hotkey": "Hotkey",
   "hhitmod.settings.hotkey.tooltip": "Click, then press the key that toggles hiding. Escape cancels.",
   "hhitmod.settings.categories": "Hide names of",
+  "hhitmod.settings.renamed": "Always show renamed items",
+  "hhitmod.settings.renamed.tooltip": "Items with a custom name, for example from an anvil, always show their name",
   "hhitmod.settings.blacklist": "Always visible (blacklist)",
   "hhitmod.settings.blacklist.empty": "No items yet. Hold one and press \"Add held item\".",
   "hhitmod.settings.blacklist.add": "Add held item",
@@ -31,6 +33,8 @@
   "hhitmod.chat.entry.named": "%s named \"%s\"",
   "hhitmod.chat.category.hidden": "HHIT: names hidden for %s",
   "hhitmod.chat.category.visible": "HHIT: names visible for %s",
+  "hhitmod.chat.renamed.shown": "HHIT: names of renamed items always visible",
+  "hhitmod.chat.renamed.default": "HHIT: renamed items follow the other settings",
   "hhitmod.usage.header": "HHI(N)T: available commands",
   "hhitmod.usage.blacklist_header": "HHI(N)T: blacklist commands",
   "hhitmod.usage.categories": "HHI(N)T: categories",
@@ -40,6 +44,7 @@
   "hhitmod.usage.on_off": "hide | show item names",
   "hhitmod.usage.settings": "open the settings screen",
   "hhitmod.usage.category": "hide | show names of one category",
+  "hhitmod.usage.renamed": "always show the names of renamed items",
   "hhitmod.usage.blacklist_add": "keep the held item's name visible",
   "hhitmod.usage.blacklist_list": "show the exceptions"
 }

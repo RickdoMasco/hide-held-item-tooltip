@@ -38,13 +38,17 @@ public final class HHITCommands {
 				.then(subcommand("off").executes(context -> setEnabled(context.getSource(), false)))
 				.then(subcommand("settings").executes(context -> openSettings()))
 				.then(categoryCommand())
+				.then(subcommand("renamed")
+						.executes(context -> setShowRenamed(context.getSource(), !HHITModClient.isShowRenamedItemsEnabled()))
+						.then(subcommand("on").executes(context -> setShowRenamed(context.getSource(), true)))
+						.then(subcommand("off").executes(context -> setShowRenamed(context.getSource(), false))))
 				.then(subcommand("blacklist")
 						.executes(context -> showBlacklistUsage(context.getSource()))
 						.then(subcommand("add").executes(context -> changeBlacklist(context.getSource(), true)))
 						.then(subcommand("remove").executes(context -> changeBlacklist(context.getSource(), false)))
 						.then(subcommand("list").executes(context -> listBlacklist(context.getSource())))
 						.then(unknownSubcommand(HHITCommands::showBlacklistUsage, "add", "remove", "list")))
-				.then(unknownSubcommand(HHITCommands::showUsage, "on", "off", "settings", "category", "blacklist")));
+				.then(unknownSubcommand(HHITCommands::showUsage, "on", "off", "settings", "category", "renamed", "blacklist")));
 	}
 
 	/**
@@ -132,6 +136,17 @@ public final class HHITCommands {
 		return 1;
 	}
 
+	private static int setShowRenamed(FabricClientCommandSource source, boolean show) {
+		boolean saved = HHITModClient.setShowRenamedItemsEnabled(show);
+		source.sendFeedback(Component.translatable(show ? "hhitmod.chat.renamed.shown" : "hhitmod.chat.renamed.default")
+				.withStyle(show ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+		if (!saved) {
+			source.sendError(Component.translatable(HHITModClient.SAVE_FAILED_KEY));
+			return 0;
+		}
+		return 1;
+	}
+
 	private static int showCategories(FabricClientCommandSource source) {
 		source.sendFeedback(Component.translatable("hhitmod.usage.categories").withStyle(ChatFormatting.GOLD));
 		for (HideCategory category : HideCategory.values()) {
@@ -210,6 +225,7 @@ public final class HHITCommands {
 		usageLine(source, "/hhit on | off", "hhitmod.usage.on_off");
 		usageLine(source, "/hhit settings", "hhitmod.usage.settings");
 		categoryUsageLine(source);
+		usageLine(source, "/hhit renamed [on | off]", "hhitmod.usage.renamed");
 		blacklistUsageLines(source);
 		return 0;
 	}

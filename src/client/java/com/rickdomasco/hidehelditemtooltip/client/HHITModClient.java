@@ -22,6 +22,7 @@ public class HHITModClient implements ClientModInitializer {
 
 	private static HHITConfig config;
 	private static boolean hideHeldItemTooltip = true;
+	private static boolean showRenamedItems;
 	private static HHITBlacklist blacklist = new HHITBlacklist();
 	private static HHITCategories categories = new HHITCategories();
 	private static boolean settingsScreenRequested;
@@ -37,6 +38,7 @@ public class HHITModClient implements ClientModInitializer {
 		hideHeldItemTooltip = config.getBoolean(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY, hideHeldItemTooltip);
 		if (!config.contains(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY))
 			setHideHeldItemTooltipEnabled(hideHeldItemTooltip);
+		showRenamedItems = config.getBoolean(HHITConfig.SHOW_RENAMED_ITEMS_KEY, false);
 		blacklist = HHITBlacklist.loadFrom(config);
 		categories = HHITCategories.loadFrom(config);
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> HHITCommands.register(dispatcher));
@@ -87,9 +89,12 @@ public class HHITModClient implements ClientModInitializer {
 
 	/** Whether the name popup should be hidden for the given held item. */
 	public static boolean shouldHideHeldItemTooltip(ItemStack stack) {
-		return hideHeldItemTooltip
-				&& categories.isHidden(HHITItemCategories.of(stack))
-				&& !blacklist.matches(itemId(stack), customName(stack));
+		String customName = customName(stack);
+		return HideRule.shouldHide(hideHeldItemTooltip,
+				categories.isHidden(HHITItemCategories.of(stack)),
+				blacklist.matches(itemId(stack), customName),
+				customName != null,
+				showRenamedItems);
 	}
 
 	public static List<HHITBlacklist.Entry> blacklistEntries() {
@@ -141,6 +146,20 @@ public class HHITModClient implements ClientModInitializer {
 	public static boolean setHideHeldItemTooltipEnabled(boolean enabled) {
 		hideHeldItemTooltip = enabled;
 		config.setBoolean(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY, enabled);
+		return config.save();
+	}
+
+	public static boolean isShowRenamedItemsEnabled() {
+		return showRenamedItems;
+	}
+
+	/**
+	 * Applies the "always show renamed items" option and saves it. Returns {@code false} if the config file
+	 * could not be written.
+	 */
+	public static boolean setShowRenamedItemsEnabled(boolean enabled) {
+		showRenamedItems = enabled;
+		config.setBoolean(HHITConfig.SHOW_RENAMED_ITEMS_KEY, enabled);
 		return config.save();
 	}
 

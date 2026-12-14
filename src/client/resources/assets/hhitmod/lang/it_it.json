@@ -6,6 +6,8 @@
   "hhitmod.settings.hotkey": "Tasto rapido",
   "hhitmod.settings.hotkey.tooltip": "Clicca, poi premi il tasto che attiva o disattiva l'opzione. Esc annulla.",
   "hhitmod.settings.categories": "Nascondi i nomi di",
+  "hhitmod.settings.renamed": "Mostra sempre gli oggetti rinominati",
+  "hhitmod.settings.renamed.tooltip": "Gli oggetti con un nome personalizzato, per esempio dato con l'incudine, mostrano sempre il nome",
   "hhitmod.settings.blacklist": "Sempre visibili (blacklist)",
   "hhitmod.settings.blacklist.empty": "Nessun oggetto. Tienine uno in mano e premi \"Aggiungi oggetto in mano\".",
   "hhitmod.settings.blacklist.add": "Aggiungi oggetto in mano",
@@ -31,6 +33,8 @@
   "hhitmod.chat.entry.named": "%s chiamato \"%s\"",
   "hhitmod.chat.category.hidden": "HHIT: nomi nascosti per %s",
   "hhitmod.chat.category.visible": "HHIT: nomi visibili per %s",
+  "hhitmod.chat.renamed.shown": "HHIT: nomi degli oggetti rinominati sempre visibili",
+  "hhitmod.chat.renamed.default": "HHIT: gli oggetti rinominati seguono le altre impostazioni",
   "hhitmod.usage.header": "HHI(N)T: comandi disponibili",
   "hhitmod.usage.blacklist_header": "HHI(N)T: comandi della blacklist",
   "hhitmod.usage.categories": "HHI(N)T: categorie",
@@ -40,6 +44,7 @@
   "hhitmod.usage.on_off": "nascondi | mostra i nomi degli oggetti",
   "hhitmod.usage.settings": "apri le impostazioni",
   "hhitmod.usage.category": "nascondi | mostra i nomi di una categoria",
+  "hhitmod.usage.renamed": "mostra sempre i nomi degli oggetti rinominati",
   "hhitmod.usage.blacklist_add": "mantieni visibile il nome dell'oggetto in mano",
   "hhitmod.usage.blacklist_list": "mostra le eccezioni"
 }

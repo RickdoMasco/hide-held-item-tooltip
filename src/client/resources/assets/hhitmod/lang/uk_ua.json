@@ -6,6 +6,8 @@
   "hhitmod.settings.hotkey": "Гаряча клавіша",
   "hhitmod.settings.hotkey.tooltip": "Натисніть, а потім натисніть клавішу перемикання приховування. Escape — скасувати.",
   "hhitmod.settings.categories": "Приховувати назви",
+  "hhitmod.settings.renamed": "Завжди показувати перейменовані",
+  "hhitmod.settings.renamed.tooltip": "Предмети з власною назвою, наприклад заданою на ковадлі, завжди показують її",
   "hhitmod.settings.blacklist": "Завжди видимі (чорний список)",
   "hhitmod.settings.blacklist.empty": "Предметів ще немає. Візьміть предмет у руку й натисніть «Додати предмет у руці».",
   "hhitmod.settings.blacklist.add": "Додати предмет у руці",
@@ -31,6 +33,8 @@
   "hhitmod.chat.entry.named": "%s з іменем «%s»",
   "hhitmod.chat.category.hidden": "HHIT: назви приховано: %s",
   "hhitmod.chat.category.visible": "HHIT: назви видно: %s",
+  "hhitmod.chat.renamed.shown": "HHIT: назви перейменованих предметів завжди видно",
+  "hhitmod.chat.renamed.default": "HHIT: перейменовані предмети підкоряються іншим налаштуванням",
   "hhitmod.usage.header": "HHI(N)T: доступні команди",
   "hhitmod.usage.blacklist_header": "HHI(N)T: команди чорного списку",
   "hhitmod.usage.categories": "HHI(N)T: категорії",
@@ -40,6 +44,7 @@
   "hhitmod.usage.on_off": "приховати | показати назви предметів",
   "hhitmod.usage.settings": "відкрити налаштування",
   "hhitmod.usage.category": "приховати | показати назви однієї категорії",
+  "hhitmod.usage.renamed": "завжди показувати назви перейменованих предметів",
   "hhitmod.usage.blacklist_add": "залишити видимою назву предмета в руці",
   "hhitmod.usage.blacklist_list": "показати винятки"
 }
