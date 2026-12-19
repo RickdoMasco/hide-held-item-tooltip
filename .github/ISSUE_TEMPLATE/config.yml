@@ -1,0 +1,4 @@
+contact_links:
+  - name: Contributing guide
+    url: https://github.com/RickdoMasco/hide-held-item-tooltip/blob/main/CONTRIBUTING.md
+    about: Read this before opening a pull request.

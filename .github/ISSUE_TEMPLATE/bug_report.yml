@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in HHIT doesn't work the way it should.
+labels: [bug]
+body:
+  - type: input
+    id: minecraft-version
+    attributes:
+      label: Minecraft version
+      placeholder: "26.2"
+    validations:
+      required: true
+  - type: input
+    id: hhit-version
+    attributes:
+      label: HHIT version
+      description: Shown in Mod Menu or in the jar's file name.
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: other-mods
+    attributes:
+      label: Other mods
+      description: Every other mod you have installed. Write "none" if HHIT is the only one.
+    validations:
+      required: true
+  - type: textarea
+    id: what-happens
+    attributes:
+      label: What happens
+      description: What goes wrong, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Hold a renamed sword
+        2. Open the settings screen
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Game log
+      description: Optional. Attach `logs/latest.log` or the crash report from `crash-reports/`, or paste a link to it.
