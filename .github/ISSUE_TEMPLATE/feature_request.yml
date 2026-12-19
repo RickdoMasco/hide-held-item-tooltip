@@ -1,0 +1,26 @@
+name: Feature request
+description: An idea for HHIT.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: HHIT stays client-side only, so ideas that change gameplay or talk to the server won't be added.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: The feature in one or two sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What it solves for you, or what you have to do by hand today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposed-behavior
+    attributes:
+      label: Proposed behavior
+      description: How it would work in game, in the settings screen or as a command.
