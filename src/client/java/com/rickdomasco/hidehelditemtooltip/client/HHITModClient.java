@@ -104,6 +104,11 @@ public class HHITModClient implements ClientModInitializer {
 	public enum BlacklistChange { CHANGED, UNCHANGED, SAVE_FAILED }
 
 	/** Adds an exception for the stack: by item type, or by item type and exact custom name if it has one. */
+	/** Whether {@link #addToBlacklist(ItemStack)} would change nothing for this stack. */
+	public static boolean isInBlacklist(ItemStack stack) {
+		return blacklist.entries().contains(new HHITBlacklist.Entry(itemId(stack), customName(stack)));
+	}
+
 	public static BlacklistChange addToBlacklist(ItemStack stack) {
 		return addToBlacklist(new HHITBlacklist.Entry(itemId(stack), customName(stack)));
 	}

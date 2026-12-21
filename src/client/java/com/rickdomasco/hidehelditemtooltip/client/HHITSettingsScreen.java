@@ -36,6 +36,9 @@ public class HHITSettingsScreen extends Screen {
 	private final Screen parent;
 	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 	private Button hotkeyButton;
+	private Button addButton;
+	/** Shown under the title after a save failed, until the next change saves. */
+	private Component saveError;
 	private final List<Button> categoryButtons = new ArrayList<>();
 	private BlacklistList list;
 	private boolean capturingHotkey;
@@ -57,7 +60,7 @@ public class HHITSettingsScreen extends Screen {
 		int top = layout.getHeaderHeight() + 4;
 
 		addRenderableWidget(Button.builder(hideLabel(), button -> {
-			HHITModClient.setHideHeldItemTooltipEnabled(!HHITModClient.isHideHeldItemTooltipEnabled());
+			saved(HHITModClient.setHideHeldItemTooltipEnabled(!HHITModClient.isHideHeldItemTooltipEnabled()));
 			button.setMessage(hideLabel());
 			updateCategoryButtons();
 		}).bounds(left, top, COLUMN_WIDTH, 20).build());
@@ -76,13 +79,13 @@ public class HHITSettingsScreen extends Screen {
 			int column = category.ordinal() % 3;
 			int row = category.ordinal() / 3;
 			Button button = Button.builder(categoryLabel(category), b -> {
-				HHITModClient.setCategoryHidden(category, !HHITModClient.isCategoryHidden(category));
+				saved(HHITModClient.setCategoryHidden(category, !HHITModClient.isCategoryHidden(category)));
 				b.setMessage(categoryLabel(category));
 			}).bounds(left + column * (categoryWidth + GAP), top + 40 + row * 24, categoryWidth, 20).build();
 			categoryButtons.add(addRenderableWidget(button));
 		}
 		Button renamedButton = addRenderableWidget(Button.builder(renamedLabel(), button -> {
-			HHITModClient.setShowRenamedItemsEnabled(!HHITModClient.isShowRenamedItemsEnabled());
+			saved(HHITModClient.setShowRenamedItemsEnabled(!HHITModClient.isShowRenamedItemsEnabled()));
 			button.setMessage(renamedLabel());
 		}).bounds(left, top + 88, ROW_WIDTH, 20).build());
 		renamedButton.setTooltip(Tooltip.create(Component.translatable("hhitmod.settings.renamed.tooltip")));
@@ -96,15 +99,27 @@ public class HHITSettingsScreen extends Screen {
 		int listY = top + 132;
 		list = addRenderableWidget(new BlacklistList(addButtonY - 4 - listY, listY));
 
-		Button addButton = addRenderableWidget(Button.builder(Component.translatable("hhitmod.settings.blacklist.add"),
+		addButton = addRenderableWidget(Button.builder(Component.translatable("hhitmod.settings.blacklist.add"),
 				button -> {
-					HHITModClient.addToBlacklist(heldItem());
+					saved(HHITModClient.addToBlacklist(heldItem()) != HHITModClient.BlacklistChange.SAVE_FAILED);
 					list.refresh();
 				}).bounds(left, addButtonY, COLUMN_WIDTH, 20).build());
-		addButton.active = !heldItem().isEmpty();
-		addButton.setTooltip(Tooltip.create(Component.translatable(addButton.active
-				? "hhitmod.settings.blacklist.add.tooltip"
-				: "hhitmod.settings.blacklist.add.empty")));
+		updateAddButton();
+	}
+
+	/** Records whether the last change was saved, so a failure is shown instead of being lost on restart. */
+	private void saved(boolean saved) {
+		saveError = saved ? null : Component.translatable(HHITModClient.SAVE_FAILED_KEY).withStyle(ChatFormatting.RED);
+	}
+
+	/** "Add held item" works only with an item in hand that is not in the list yet. */
+	private void updateAddButton() {
+		ItemStack held = heldItem();
+		String reason = held.isEmpty() ? "hhitmod.settings.blacklist.add.empty"
+				: HHITModClient.isInBlacklist(held) ? "hhitmod.settings.blacklist.add.already"
+				: null;
+		addButton.active = reason == null;
+		addButton.setTooltip(Tooltip.create(Component.translatable(reason == null ? "hhitmod.settings.blacklist.add.tooltip" : reason)));
 	}
 
 	/** Category and renamed-item buttons only matter while hiding is on, so they are greyed out otherwise. */
@@ -165,6 +180,8 @@ public class HHITSettingsScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 	//?}
+		if (saveError != null)
+			graphics.centeredText(this.font, saveError, this.width / 2, layout.getHeaderHeight() - 10, 0xFFFFFFFF);
 		if (list.children().isEmpty())
 			graphics.centeredText(this.font, Component.translatable("hhitmod.settings.blacklist.empty"),
 					this.width / 2, list.getY() + 12, 0xFFA0A0A0);
@@ -183,6 +200,8 @@ public class HHITSettingsScreen extends Screen {
 
 		void refresh() {
 			replaceEntries(HHITModClient.blacklistEntries().stream().map(Row::new).toList());
+			if (addButton != null)
+				updateAddButton();
 		}
 
 		@Override
@@ -210,7 +229,7 @@ public class HHITSettingsScreen extends Screen {
 						: Component.empty().append(name)
 								.append(Component.literal(" \"" + entry.customName() + "\"").withStyle(ChatFormatting.GRAY));
 				removeButton = Button.builder(Component.translatable("hhitmod.settings.blacklist.remove"), button -> {
-					HHITModClient.removeFromBlacklist(entry);
+					saved(HHITModClient.removeFromBlacklist(entry) != HHITModClient.BlacklistChange.SAVE_FAILED);
 					refresh();
 				}).width(60).build();
 				if (entry.customName() != null && !icon.isEmpty())

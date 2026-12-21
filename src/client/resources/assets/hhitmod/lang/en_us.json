@@ -13,6 +13,7 @@
   "hhitmod.settings.blacklist.add": "Add held item",
   "hhitmod.settings.blacklist.add.tooltip": "Keep the name of the item in your main hand visible",
   "hhitmod.settings.blacklist.add.empty": "Hold an item in your main hand first",
+  "hhitmod.settings.blacklist.add.already": "This item is already in the list",
   "hhitmod.settings.blacklist.remove": "Remove",
   "hhitmod.category.tools": "Tools",
   "hhitmod.category.weapons": "Weapons",

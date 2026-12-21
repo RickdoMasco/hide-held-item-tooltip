@@ -13,6 +13,7 @@
   "hhitmod.settings.blacklist.add": "Eldekini ekle",
   "hhitmod.settings.blacklist.add.tooltip": "Ana eldeki eşyanın adını görünür tut",
   "hhitmod.settings.blacklist.add.empty": "Önce ana eline bir eşya al",
+  "hhitmod.settings.blacklist.add.already": "Bu eşya zaten listede",
   "hhitmod.settings.blacklist.remove": "Kaldır",
   "hhitmod.category.tools": "Aletler",
   "hhitmod.category.weapons": "Silahlar",
