@@ -35,7 +35,7 @@ public class HHITSettingsScreen extends Screen {
 	private static final int ROW_WIDTH = COLUMN_WIDTH * 2 + GAP;
 
 	private final Screen parent;
-	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+	private HeaderAndFooterLayout layout;
 	private Button hotkeyButton;
 	private Button addButton;
 	/** Shown under the title after a save failed, until the next change saves. */
@@ -52,6 +52,9 @@ public class HHITSettingsScreen extends Screen {
 
 	@Override
 	protected void init() {
+		// init() runs again when the window is resized; a fresh layout keeps the old header and footer
+		// widgets from being added a second time.
+		layout = new HeaderAndFooterLayout(this);
 		layout.addTitleHeader(this.title, this.font);
 		// "Add held item" sits in the footer next to "Done", so the list gets the rest of the height.
 		LinearLayout footer = layout.addToFooter(LinearLayout.horizontal().spacing(8));
