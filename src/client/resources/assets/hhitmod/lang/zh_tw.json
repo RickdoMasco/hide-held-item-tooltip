@@ -24,6 +24,7 @@
   "hhitmod.chat.visible": "HHIT：物品名稱已顯示",
   "hhitmod.chat.save_failed": "HHIT：無法儲存設定，請查看遊戲記錄",
   "hhitmod.chat.hold_item": "HHIT：請先在主手持有一個物品",
+  "hhitmod.chat.unknown_item": "HHIT：未知的物品 ID：%s",
   "hhitmod.chat.blacklist.added": "HHIT：%s 的名稱將保持可見",
   "hhitmod.chat.blacklist.removed": "HHIT：已移除 %s 的例外",
   "hhitmod.chat.blacklist.already": "HHIT：已是例外：%s",
@@ -45,6 +46,6 @@
   "hhitmod.usage.settings": "開啟設定",
   "hhitmod.usage.category": "隱藏 | 顯示某一類別的名稱",
   "hhitmod.usage.renamed": "一律顯示重新命名物品的名稱",
-  "hhitmod.usage.blacklist_add": "讓手持物品的名稱保持可見",
+  "hhitmod.usage.blacklist_add": "讓手持物品或指定物品 ID 的名稱保持可見",
   "hhitmod.usage.blacklist_list": "顯示例外清單"
 }

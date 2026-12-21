@@ -24,6 +24,7 @@
   "hhitmod.chat.visible": "HHIT: eşya adları görünür",
   "hhitmod.chat.save_failed": "HHIT: ayar kaydedilemedi, oyun günlüğüne bakın",
   "hhitmod.chat.hold_item": "HHIT: önce ana eline bir eşya al",
+  "hhitmod.chat.unknown_item": "HHIT: bilinmeyen eşya kimliği: %s",
   "hhitmod.chat.blacklist.added": "HHIT: %s adı görünür kalacak",
   "hhitmod.chat.blacklist.removed": "HHIT: %s için istisna kaldırıldı",
   "hhitmod.chat.blacklist.already": "HHIT: zaten bir istisna: %s",
@@ -45,6 +46,6 @@
   "hhitmod.usage.settings": "ayarları aç",
   "hhitmod.usage.category": "bir kategorinin adlarını gizle | göster",
   "hhitmod.usage.renamed": "yeniden adlandırılan eşyaların adlarını hep göster",
-  "hhitmod.usage.blacklist_add": "eldeki eşyanın adını görünür tut",
+  "hhitmod.usage.blacklist_add": "eldeki eşyanın veya verilen eşya kimliğinin adını görünür tut",
   "hhitmod.usage.blacklist_list": "istisnaları göster"
 }

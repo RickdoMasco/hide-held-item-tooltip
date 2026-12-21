@@ -24,6 +24,7 @@
   "hhitmod.chat.visible": "HHIT : noms d'objets visibles",
   "hhitmod.chat.save_failed": "HHIT : impossible d'enregistrer le paramètre, voir le journal du jeu",
   "hhitmod.chat.hold_item": "HHIT : tenez d'abord un objet dans la main principale",
+  "hhitmod.chat.unknown_item": "HHIT : ID d'objet inconnu : %s",
   "hhitmod.chat.blacklist.added": "HHIT : le nom de %s restera visible",
   "hhitmod.chat.blacklist.removed": "HHIT : exception retirée pour %s",
   "hhitmod.chat.blacklist.already": "HHIT : déjà une exception : %s",
@@ -45,6 +46,6 @@
   "hhitmod.usage.settings": "ouvrir les paramètres",
   "hhitmod.usage.category": "masquer | afficher les noms d'une catégorie",
   "hhitmod.usage.renamed": "toujours afficher le nom des objets renommés",
-  "hhitmod.usage.blacklist_add": "garder visible le nom de l'objet en main",
+  "hhitmod.usage.blacklist_add": "garder visible le nom de l'objet en main ou de l'ID d'objet indiqué",
   "hhitmod.usage.blacklist_list": "afficher les exceptions"
 }

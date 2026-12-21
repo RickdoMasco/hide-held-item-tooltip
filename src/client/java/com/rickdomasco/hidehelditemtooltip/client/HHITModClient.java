@@ -105,13 +105,15 @@ public class HHITModClient implements ClientModInitializer {
 
 	/** Adds an exception for the stack: by item type, or by item type and exact custom name if it has one. */
 	public static BlacklistChange addToBlacklist(ItemStack stack) {
-		String itemId = itemId(stack);
-		String customName = customName(stack);
-		if (!blacklist.add(itemId, customName))
+		return addToBlacklist(new HHITBlacklist.Entry(itemId(stack), customName(stack)));
+	}
+
+	public static BlacklistChange addToBlacklist(HHITBlacklist.Entry entry) {
+		if (!blacklist.add(entry.itemId(), entry.customName()))
 			return BlacklistChange.UNCHANGED;
 		if (saveBlacklist())
 			return BlacklistChange.CHANGED;
-		blacklist.remove(itemId, customName);
+		blacklist.remove(entry.itemId(), entry.customName());
 		return BlacklistChange.SAVE_FAILED;
 	}
 

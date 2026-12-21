@@ -24,6 +24,7 @@
   "hhitmod.chat.visible": "HHIT: nomi degli oggetti visibili",
   "hhitmod.chat.save_failed": "HHIT: impossibile salvare l'impostazione, controlla il log del gioco",
   "hhitmod.chat.hold_item": "HHIT: prima tieni un oggetto nella mano principale",
+  "hhitmod.chat.unknown_item": "HHIT: ID oggetto sconosciuto: %s",
   "hhitmod.chat.blacklist.added": "HHIT: il nome di %s resterà visibile",
   "hhitmod.chat.blacklist.removed": "HHIT: rimossa l'eccezione per %s",
   "hhitmod.chat.blacklist.already": "HHIT: è già un'eccezione: %s",
@@ -45,6 +46,6 @@
   "hhitmod.usage.settings": "apri le impostazioni",
   "hhitmod.usage.category": "nascondi | mostra i nomi di una categoria",
   "hhitmod.usage.renamed": "mostra sempre i nomi degli oggetti rinominati",
-  "hhitmod.usage.blacklist_add": "mantieni visibile il nome dell'oggetto in mano",
+  "hhitmod.usage.blacklist_add": "mantieni visibile il nome dell'oggetto in mano, o di quello con l'ID indicato",
   "hhitmod.usage.blacklist_list": "mostra le eccezioni"
 }

@@ -24,6 +24,7 @@
   "hhitmod.chat.visible": "HHIT: названия предметов видны",
   "hhitmod.chat.save_failed": "HHIT: не удалось сохранить настройку, см. журнал игры",
   "hhitmod.chat.hold_item": "HHIT: сначала возьмите предмет в основную руку",
+  "hhitmod.chat.unknown_item": "HHIT: неизвестный ID предмета: %s",
   "hhitmod.chat.blacklist.added": "HHIT: название %s останется видимым",
   "hhitmod.chat.blacklist.removed": "HHIT: исключение для %s удалено",
   "hhitmod.chat.blacklist.already": "HHIT: уже в исключениях: %s",
@@ -45,6 +46,6 @@
   "hhitmod.usage.settings": "открыть настройки",
   "hhitmod.usage.category": "скрыть | показать названия одной категории",
   "hhitmod.usage.renamed": "всегда показывать названия переименованных предметов",
-  "hhitmod.usage.blacklist_add": "оставить видимым название предмета в руке",
+  "hhitmod.usage.blacklist_add": "оставить видимым название предмета в руке или предмета с указанным ID",
   "hhitmod.usage.blacklist_list": "показать исключения"
 }
