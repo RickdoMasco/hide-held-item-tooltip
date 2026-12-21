@@ -13,6 +13,7 @@
   "hhitmod.settings.blacklist.add": "Добавить предмет в руке",
   "hhitmod.settings.blacklist.add.tooltip": "Оставить видимым название предмета в основной руке",
   "hhitmod.settings.blacklist.add.empty": "Сначала возьмите предмет в основную руку",
+  "hhitmod.settings.blacklist.add.already": "Этот предмет уже в списке",
   "hhitmod.settings.blacklist.remove": "Удалить",
   "hhitmod.category.tools": "Инструменты",
   "hhitmod.category.weapons": "Оружие",

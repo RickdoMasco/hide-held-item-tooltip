@@ -13,6 +13,7 @@
   "hhitmod.settings.blacklist.add": "添加手持物品",
   "hhitmod.settings.blacklist.add.tooltip": "保持主手物品的名称可见",
   "hhitmod.settings.blacklist.add.empty": "请先在主手持有一个物品",
+  "hhitmod.settings.blacklist.add.already": "此物品已在列表中",
   "hhitmod.settings.blacklist.remove": "移除",
   "hhitmod.category.tools": "工具",
   "hhitmod.category.weapons": "武器",

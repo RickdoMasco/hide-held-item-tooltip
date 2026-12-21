@@ -13,6 +13,7 @@
   "hhitmod.settings.blacklist.add": "手持ちを追加",
   "hhitmod.settings.blacklist.add.tooltip": "メインハンドのアイテム名を表示したままにする",
   "hhitmod.settings.blacklist.add.empty": "先にメインハンドにアイテムを持ってください",
+  "hhitmod.settings.blacklist.add.already": "このアイテムはすでにリストにあります",
   "hhitmod.settings.blacklist.remove": "削除",
   "hhitmod.category.tools": "道具",
   "hhitmod.category.weapons": "武器",

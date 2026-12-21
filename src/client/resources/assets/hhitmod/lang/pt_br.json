@@ -13,6 +13,7 @@
   "hhitmod.settings.blacklist.add": "Adicionar item na mão",
   "hhitmod.settings.blacklist.add.tooltip": "Manter visível o nome do item na mão principal",
   "hhitmod.settings.blacklist.add.empty": "Segure um item na mão principal primeiro",
+  "hhitmod.settings.blacklist.add.already": "Este item já está na lista",
   "hhitmod.settings.blacklist.remove": "Remover",
   "hhitmod.category.tools": "Ferramentas",
   "hhitmod.category.weapons": "Armas",
