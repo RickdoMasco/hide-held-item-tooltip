@@ -12,6 +12,7 @@ import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -52,7 +53,14 @@ public class HHITSettingsScreen extends Screen {
 	@Override
 	protected void init() {
 		layout.addTitleHeader(this.title, this.font);
-		layout.addToFooter(Button.builder(Component.translatable("gui.done"), button -> onClose()).width(200).build());
+		// "Add held item" sits in the footer next to "Done", so the list gets the rest of the height.
+		LinearLayout footer = layout.addToFooter(LinearLayout.horizontal().spacing(8));
+		addButton = footer.addChild(Button.builder(Component.translatable("hhitmod.settings.blacklist.add"),
+				button -> {
+					saved(HHITModClient.addToBlacklist(heldItem()) != HHITModClient.BlacklistChange.SAVE_FAILED);
+					list.refresh();
+				}).width(COLUMN_WIDTH).build());
+		footer.addChild(Button.builder(Component.translatable("gui.done"), button -> onClose()).width(COLUMN_WIDTH).build());
 		layout.visitWidgets(this::addRenderableWidget);
 		layout.arrangeElements();
 
@@ -71,7 +79,7 @@ public class HHITSettingsScreen extends Screen {
 		}).bounds(left + COLUMN_WIDTH + GAP, top, COLUMN_WIDTH, 20).build());
 		hotkeyButton.setTooltip(Tooltip.create(Component.translatable("hhitmod.settings.hotkey.tooltip")));
 
-		addRenderableWidget(new StringWidget(left, top + 28, ROW_WIDTH, 9,
+		addRenderableWidget(new StringWidget(left, top + 24, ROW_WIDTH, 9,
 				Component.translatable("hhitmod.settings.categories"), this.font));
 		categoryButtons.clear();
 		int categoryWidth = (ROW_WIDTH - 2 * GAP) / 3;
@@ -81,30 +89,22 @@ public class HHITSettingsScreen extends Screen {
 			Button button = Button.builder(categoryLabel(category), b -> {
 				saved(HHITModClient.setCategoryHidden(category, !HHITModClient.isCategoryHidden(category)));
 				b.setMessage(categoryLabel(category));
-			}).bounds(left + column * (categoryWidth + GAP), top + 40 + row * 24, categoryWidth, 20).build();
+			}).bounds(left + column * (categoryWidth + GAP), top + 36 + row * 24, categoryWidth, 20).build();
 			categoryButtons.add(addRenderableWidget(button));
 		}
 		Button renamedButton = addRenderableWidget(Button.builder(renamedLabel(), button -> {
 			saved(HHITModClient.setShowRenamedItemsEnabled(!HHITModClient.isShowRenamedItemsEnabled()));
 			button.setMessage(renamedLabel());
-		}).bounds(left, top + 88, ROW_WIDTH, 20).build());
+		}).bounds(left, top + 84, ROW_WIDTH, 20).build());
 		renamedButton.setTooltip(Tooltip.create(Component.translatable("hhitmod.settings.renamed.tooltip")));
 		categoryButtons.add(renamedButton);
 		updateCategoryButtons();
 
-		addRenderableWidget(new StringWidget(left, top + 118, ROW_WIDTH, 9,
+		addRenderableWidget(new StringWidget(left, top + 112, ROW_WIDTH, 9,
 				Component.translatable("hhitmod.settings.blacklist"), this.font));
 
-		int addButtonY = this.height - layout.getFooterHeight() - 24;
-		int listY = top + 132;
-		list = addRenderableWidget(new BlacklistList(addButtonY - 4 - listY, listY));
-
-		addButton = addRenderableWidget(Button.builder(Component.translatable("hhitmod.settings.blacklist.add"),
-				button -> {
-					saved(HHITModClient.addToBlacklist(heldItem()) != HHITModClient.BlacklistChange.SAVE_FAILED);
-					list.refresh();
-				}).bounds(left, addButtonY, COLUMN_WIDTH, 20).build());
-		updateAddButton();
+		int listY = top + 124;
+		list = addRenderableWidget(new BlacklistList(this.height - layout.getFooterHeight() - listY, listY));
 	}
 
 	/** Records whether the last change was saved, so a failure is shown instead of being lost on restart. */
