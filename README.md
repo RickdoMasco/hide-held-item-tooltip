@@ -41,7 +41,7 @@ I cannot guarantee the policy of any specific server or anti-cheat system.
 - Minecraft `26.1`, `26.1.1` and `26.1.2` (one jar)
 - Minecraft `26.2`
 - Minecraft `26.3`
-- Minecraft `26.4`
+- Minecraft `26.4` and `26.4.1` (one jar)
 
 All versions are built from the same source tree with [Stonecutter](https://stonecutter.kikugie.dev/).
 
