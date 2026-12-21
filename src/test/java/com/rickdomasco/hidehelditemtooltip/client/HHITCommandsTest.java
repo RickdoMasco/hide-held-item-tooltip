@@ -1,6 +1,7 @@
 package com.rickdomasco.hidehelditemtooltip.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -10,6 +11,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
@@ -85,9 +87,45 @@ class HHITCommandsTest {
 		assertEquals(0, dispatcher().execute("hhit BLACKLIST clear", source));
 		assertEquals(List.of(
 				"hhitmod.usage.blacklist_header",
-				" /hhit blacklist add | remove - hhitmod.usage.blacklist_add",
+				" /hhit blacklist add | remove [item] - hhitmod.usage.blacklist_add",
 				" /hhit blacklist list - hhitmod.usage.blacklist_list"), feedback.subList(0, 3));
 		assertEquals(feedback.subList(0, 3), feedback.subList(3, 6), "only the blacklist lines, both times");
 		assertEquals("add", lastNode("hhit blacklist ADD"), "real subcommands still win");
+	}
+
+	@Test
+	void blacklistTakesAnItemId() {
+		assertEquals("item", lastNode("hhit blacklist add minecraft:diamond_sword"));
+		assertEquals("item", lastNode("hhit blacklist ADD Diamond_Sword"));
+		assertEquals("item", lastNode("hhit blacklist remove create:wrench"));
+		assertEquals("add", lastNode("hhit blacklist add"), "without an ID it still uses the held item");
+	}
+
+	@Test
+	void itemIdsAreNormalized() {
+		assertEquals("minecraft:diamond_sword", HHITCommands.normalizeItemId("diamond_sword"));
+		assertEquals("minecraft:diamond_sword", HHITCommands.normalizeItemId("minecraft:diamond_sword"));
+		assertEquals("create:wrench", HHITCommands.normalizeItemId("create:wrench"));
+		assertNull(HHITCommands.normalizeItemId("bad!id"));
+		assertNull(HHITCommands.normalizeItemId(""));
+	}
+
+	@Test
+	void malformedItemIdShowsAnErrorInsteadOfSaving() throws CommandSyntaxException {
+		assertEquals(0, dispatcher().execute("hhit blacklist add bad!id", source));
+		assertEquals(0, dispatcher().execute("hhit blacklist remove bad!id", source));
+		assertEquals(List.of("hhitmod.chat.unknown_item", "hhitmod.chat.unknown_item"), feedback);
+	}
+
+	@Test
+	void unknownItemIdIsNotAdded() throws CommandSyntaxException {
+		Predicate<String> original = HHITCommands.itemExists;
+		HHITCommands.itemExists = itemId -> false;
+		try {
+			assertEquals(0, dispatcher().execute("hhit blacklist add minecraft:not_an_item", source));
+			assertEquals(List.of("hhitmod.chat.unknown_item"), feedback);
+		} finally {
+			HHITCommands.itemExists = original;
+		}
 	}
 }

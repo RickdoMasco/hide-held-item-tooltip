@@ -24,6 +24,7 @@
   "hhitmod.chat.visible": "HHIT：物品名称已显示",
   "hhitmod.chat.save_failed": "HHIT：无法保存设置，请查看游戏日志",
   "hhitmod.chat.hold_item": "HHIT：请先在主手持有一个物品",
+  "hhitmod.chat.unknown_item": "HHIT：未知的物品 ID：%s",
   "hhitmod.chat.blacklist.added": "HHIT：%s 的名称将保持可见",
   "hhitmod.chat.blacklist.removed": "HHIT：已移除 %s 的例外",
   "hhitmod.chat.blacklist.already": "HHIT：已是例外：%s",
@@ -45,6 +46,6 @@
   "hhitmod.usage.settings": "打开设置",
   "hhitmod.usage.category": "隐藏 | 显示某一类别的名称",
   "hhitmod.usage.renamed": "始终显示重命名物品的名称",
-  "hhitmod.usage.blacklist_add": "保持手持物品的名称可见",
+  "hhitmod.usage.blacklist_add": "保持手持物品或指定物品 ID 的名称可见",
   "hhitmod.usage.blacklist_list": "显示例外列表"
 }

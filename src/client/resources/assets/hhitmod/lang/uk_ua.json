@@ -24,6 +24,7 @@
   "hhitmod.chat.visible": "HHIT: назви предметів видно",
   "hhitmod.chat.save_failed": "HHIT: не вдалося зберегти налаштування, див. журнал гри",
   "hhitmod.chat.hold_item": "HHIT: спершу візьміть предмет в основну руку",
+  "hhitmod.chat.unknown_item": "HHIT: невідомий ID предмета: %s",
   "hhitmod.chat.blacklist.added": "HHIT: назва %s залишиться видимою",
   "hhitmod.chat.blacklist.removed": "HHIT: виняток для %s видалено",
   "hhitmod.chat.blacklist.already": "HHIT: уже у винятках: %s",
@@ -45,6 +46,6 @@
   "hhitmod.usage.settings": "відкрити налаштування",
   "hhitmod.usage.category": "приховати | показати назви однієї категорії",
   "hhitmod.usage.renamed": "завжди показувати назви перейменованих предметів",
-  "hhitmod.usage.blacklist_add": "залишити видимою назву предмета в руці",
+  "hhitmod.usage.blacklist_add": "залишити видимою назву предмета в руці або предмета із вказаним ID",
   "hhitmod.usage.blacklist_list": "показати винятки"
 }

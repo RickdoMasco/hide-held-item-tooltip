@@ -24,6 +24,7 @@
   "hhitmod.chat.visible": "HHIT: アイテム名を表示しました",
   "hhitmod.chat.save_failed": "HHIT: 設定を保存できませんでした。ゲームのログを確認してください",
   "hhitmod.chat.hold_item": "HHIT: 先にメインハンドにアイテムを持ってください",
+  "hhitmod.chat.unknown_item": "HHIT: 不明なアイテムID: %s",
   "hhitmod.chat.blacklist.added": "HHIT: %s の名前は表示されたままになります",
   "hhitmod.chat.blacklist.removed": "HHIT: %s の例外を削除しました",
   "hhitmod.chat.blacklist.already": "HHIT: すでに例外です: %s",
@@ -45,6 +46,6 @@
   "hhitmod.usage.settings": "設定画面を開く",
   "hhitmod.usage.category": "ある種類の名前を隠す | 表示する",
   "hhitmod.usage.renamed": "名前を変えたアイテムの名前を常に表示",
-  "hhitmod.usage.blacklist_add": "手持ちのアイテム名を表示したままにする",
+  "hhitmod.usage.blacklist_add": "手持ちのアイテム、または指定したアイテムIDの名前を表示したままにする",
   "hhitmod.usage.blacklist_list": "例外を表示"
 }

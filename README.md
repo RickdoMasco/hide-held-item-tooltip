@@ -36,7 +36,9 @@ Use the following local commands in chat:
 - `/hhit category <name> [on | off]` hides or shows the names of one category: `tools`, `weapons`, `armor`, `blocks`, `food`, `other` (`/hhit category` lists them)
 - `/hhit renamed [on | off]` always shows the names of renamed items (items with a custom name, for example from an anvil), even when hiding is on. Off by default
 - `/hhit blacklist add` keeps the name of the item in your main hand visible
+- `/hhit blacklist add <item>` does the same for an item ID, such as `minecraft:diamond_sword` or `diamond_sword`, without holding it
 - `/hhit blacklist remove` removes that exception
+- `/hhit blacklist remove <item>` removes the exception for every item of that type (exceptions for renamed items stay)
 - `/hhit blacklist list` shows all exceptions
 
 An exception for an item without a custom name applies to every item of that type.

@@ -8,8 +8,14 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
@@ -27,6 +33,14 @@ import net.minecraft.world.item.ItemStack;
  * reject every server command. Subcommands below it are case-insensitive.
  */
 public final class HHITCommands {
+	private static final String ITEM_ARGUMENT = "item";
+	private static final String AIR = "minecraft:air";
+
+	/** Whether an item ID exists in the item registry. A field so tests can run without the game registries. */
+	static Predicate<String> itemExists = itemId -> {
+		Identifier id = Identifier.tryParse(itemId);
+		return id != null && !itemId.equals(AIR) && BuiltInRegistries.ITEM.containsKey(id);
+	};
 
 	private HHITCommands() {
 	}
@@ -44,8 +58,12 @@ public final class HHITCommands {
 						.then(subcommand("off").executes(context -> setShowRenamed(context.getSource(), false))))
 				.then(subcommand("blacklist")
 						.executes(context -> showBlacklistUsage(context.getSource()))
-						.then(subcommand("add").executes(context -> changeBlacklist(context.getSource(), true)))
-						.then(subcommand("remove").executes(context -> changeBlacklist(context.getSource(), false)))
+						.then(subcommand("add").executes(context -> changeBlacklist(context.getSource(), true))
+								.then(itemArgument(HHITCommands::registeredItemIds)
+										.executes(context -> changeBlacklistById(context.getSource(), context.getArgument(ITEM_ARGUMENT, String.class), true))))
+						.then(subcommand("remove").executes(context -> changeBlacklist(context.getSource(), false))
+								.then(itemArgument(HHITCommands::blacklistedItemIds)
+										.executes(context -> changeBlacklistById(context.getSource(), context.getArgument(ITEM_ARGUMENT, String.class), false))))
 						.then(subcommand("list").executes(context -> listBlacklist(context.getSource())))
 						.then(unknownSubcommand(HHITCommands::showBlacklistUsage, "add", "remove", "list")))
 				.then(unknownSubcommand(HHITCommands::showUsage, "on", "off", "settings", "category", "renamed", "blacklist")));
@@ -108,6 +126,66 @@ public final class HHITCommands {
 			}
 		};
 		return RequiredArgumentBuilder.argument(name, type);
+	}
+
+	/**
+	 * An item ID such as {@code minecraft:diamond_sword} or {@code diamond_sword}. It takes any word and
+	 * leaves the checks to the command, so a typo gets a readable error instead of a Brigadier one.
+	 */
+	private static RequiredArgumentBuilder<FabricClientCommandSource, String> itemArgument(Supplier<Collection<String>> suggestions) {
+		ArgumentType<String> type = new ArgumentType<>() {
+			@Override
+			public String parse(StringReader reader) {
+				int start = reader.getCursor();
+				while (reader.canRead() && reader.peek() != ' ')
+					reader.skip();
+				return reader.getString().substring(start, reader.getCursor()).toLowerCase(Locale.ROOT);
+			}
+
+			@Override
+			public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+				String typed = builder.getRemainingLowerCase();
+				for (String id : suggestions.get()) {
+					if (id.startsWith(typed) || (id.startsWith("minecraft:") && id.startsWith(typed, "minecraft:".length())))
+						builder.suggest(id);
+				}
+				return builder.buildFuture();
+			}
+
+			@Override
+			public List<String> getExamples() {
+				return List.of("minecraft:diamond_sword", "diamond_sword");
+			}
+		};
+		return RequiredArgumentBuilder.argument(ITEM_ARGUMENT, type);
+	}
+
+	private static Collection<String> registeredItemIds() {
+		List<String> ids = new ArrayList<>();
+		for (Identifier id : BuiltInRegistries.ITEM.keySet()) {
+			if (!id.toString().equals(AIR))
+				ids.add(id.toString());
+		}
+		Collections.sort(ids);
+		return ids;
+	}
+
+	/** The IDs of the entries that match every item of a type; {@code remove <item>} works on those. */
+	private static Collection<String> blacklistedItemIds() {
+		List<String> ids = new ArrayList<>();
+		for (HHITBlacklist.Entry entry : HHITModClient.blacklistEntries()) {
+			if (entry.customName() == null)
+				ids.add(entry.itemId());
+		}
+		return ids;
+	}
+
+	/** The registry form of an item ID ({@code diamond_sword} becomes {@code minecraft:diamond_sword}), or {@code null}. */
+	static String normalizeItemId(String input) {
+		if (input == null || input.isBlank())
+			return null;
+		Identifier id = Identifier.tryParse(input);
+		return id == null ? null : id.toString();
 	}
 
 	private static RequiredArgumentBuilder<FabricClientCommandSource, String> categoryCommand() {
@@ -191,9 +269,30 @@ public final class HHITCommands {
 
 		Component description = describe(new HHITBlacklist.Entry(HHITModClient.itemId(stack),
 				HHITModClient.customName(stack)));
-		HHITModClient.BlacklistChange change = add
+		return reportBlacklistChange(source, add, description, add
 				? HHITModClient.addToBlacklist(stack)
-				: HHITModClient.removeFromBlacklist(stack);
+				: HHITModClient.removeFromBlacklist(stack));
+	}
+
+	/**
+	 * Adds or removes the entry for every item of a type. Only {@code add} checks that the item exists, so
+	 * an entry for an item of a removed mod can still be removed.
+	 */
+	private static int changeBlacklistById(FabricClientCommandSource source, String input, boolean add) {
+		String itemId = normalizeItemId(input);
+		if (itemId == null || (add && !itemExists.test(itemId))) {
+			source.sendError(Component.translatable("hhitmod.chat.unknown_item", input));
+			return 0;
+		}
+
+		HHITBlacklist.Entry entry = new HHITBlacklist.Entry(itemId, null);
+		return reportBlacklistChange(source, add, describe(entry), add
+				? HHITModClient.addToBlacklist(entry)
+				: HHITModClient.removeFromBlacklist(entry));
+	}
+
+	private static int reportBlacklistChange(FabricClientCommandSource source, boolean add, Component description,
+			HHITModClient.BlacklistChange change) {
 		switch (change) {
 			case CHANGED -> source.sendFeedback(Component.translatable(
 					add ? "hhitmod.chat.blacklist.added" : "hhitmod.chat.blacklist.removed", description)
@@ -237,7 +336,7 @@ public final class HHITCommands {
 	}
 
 	private static void blacklistUsageLines(FabricClientCommandSource source) {
-		usageLine(source, "/hhit blacklist add | remove", "hhitmod.usage.blacklist_add");
+		usageLine(source, "/hhit blacklist add | remove [item]", "hhitmod.usage.blacklist_add");
 		usageLine(source, "/hhit blacklist list", "hhitmod.usage.blacklist_list");
 	}
 
