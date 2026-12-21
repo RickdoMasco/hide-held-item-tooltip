@@ -7,6 +7,24 @@ HHIT stands for Hide Held Item Tooltip.
 This mod hides the item-name tooltip that appears when you hold an item.
 It is client-side only.
 
+## Screenshots
+
+Holding a diamond sword: no name above the hotbar.
+
+![Holding a diamond sword with no item name shown](docs/screenshots/hidden.jpg)
+
+A renamed item can still show its name ("Always show renamed items").
+
+![Holding a sword renamed Excalibur, with its name shown](docs/screenshots/renamed.jpg)
+
+The settings screen (`/hhit settings` or Mod Menu).
+
+![HHIT settings screen with a torch in the blacklist](docs/screenshots/settings.jpg)
+
+`/hhit blacklist list` in chat.
+
+![Chat showing the blacklist with a torch](docs/screenshots/blacklist.jpg)
+
 ## Commands
 
 Use the following local commands in chat:
