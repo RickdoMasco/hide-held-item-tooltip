@@ -13,6 +13,10 @@ Holding a diamond sword: no name above the hotbar.
 
 ![Holding a diamond sword with no item name shown](docs/screenshots/hidden.jpg)
 
+The same sword after `/hhit off`, as in the normal game.
+
+![Holding a diamond sword with its name above the hotbar](docs/screenshots/visible.jpg)
+
 A renamed item can still show its name ("Always show renamed items").
 
 ![Holding a sword renamed Excalibur, with its name shown](docs/screenshots/renamed.jpg)
@@ -32,7 +36,7 @@ Use the following local commands in chat:
 - `/hhit` toggles the setting
 - `/hhit on` forces the tooltip hidden
 - `/hhit off` forces the tooltip visible
-- `/hhit settings` opens the settings screen (also available from [Mod Menu](https://modrinth.com/mod/modmenu) if installed)
+- `/hhit settings` opens the settings screen (also available from [Mod Menu](https://modrinth.com/mod/modmenu) on Fabric, and from the mod list on Forge and NeoForge)
 - `/hhit category <name> [on | off]` hides or shows the names of one category: `tools`, `weapons`, `armor`, `blocks`, `food`, `other` (`/hhit category` lists them)
 - `/hhit renamed [on | off]` always shows the names of renamed items (items with a custom name, for example from an anvil), even when hiding is on. Off by default
 - `/hhit blacklist add` keeps the name of the item in your main hand visible
@@ -58,19 +62,27 @@ I cannot guarantee the policy of any specific server or anti-cheat system.
 
 ## Supported versions
 
-HHIT is a Fabric mod and needs [Fabric API](https://modrinth.com/mod/fabric-api). Each line below is one jar:
+| Minecraft | Fabric | Forge | NeoForge |
+| --- | --- | --- | --- |
+| `26.4`, `26.4.1` | yes | | |
+| `26.3` | yes | | |
+| `26.2` | yes | | |
+| `26.1`, `26.1.1`, `26.1.2` | yes | | |
+| `1.21.11` | yes | | |
+| `1.21.1` | yes | | yes |
+| `1.20.1` | yes | yes | |
+| `1.19.2` | yes | yes | |
+| `1.18.2` | yes | yes | |
+| `1.16.5` | | yes | |
+| `1.12.2` | | yes | |
+| `1.8.9` | | yes | |
+| `1.7.10` | | yes, and a separate file for GT New Horizons | |
 
-- Minecraft `1.18.2`
-- Minecraft `1.19.2`
-- Minecraft `1.20.1`
-- Minecraft `1.21.1`
-- Minecraft `1.21.11`
-- Minecraft `26.1`, `26.1.1` and `26.1.2` (one jar)
-- Minecraft `26.2`
-- Minecraft `26.3`
-- Minecraft `26.4` and `26.4.1` (one jar)
+Every "yes" is its own jar, so pick the one for your Minecraft version and loader. Lines with several Minecraft versions share one jar.
 
-All versions are built from the same source tree with [Stonecutter](https://stonecutter.kikugie.dev/).
+The Fabric jars need [Fabric API](https://modrinth.com/mod/fabric-api). The Forge and NeoForge jars need no other mod.
+
+Versions from `1.18.2` on are built from this branch, all from the same source tree. The older ones are in the [`legacy-forge`](https://github.com/RickdoMasco/hide-held-item-tooltip/tree/legacy-forge) branch. [CONTRIBUTING.md](CONTRIBUTING.md#how-the-repository-is-organised) explains why.
 
 ## Build
 
@@ -80,12 +92,13 @@ On Windows, build the mod from the project root with:
 .\gradlew.bat build
 ```
 
-This builds one jar per Minecraft version in `versions/<minecraft>/build/libs`.
+This builds one jar per Minecraft version and loader in `versions/<version>/build/libs`.
 
 To start the game for a single version, run for example:
 
 ```powershell
 .\gradlew.bat :26.2:runClient
+.\gradlew.bat :1.20.1-forge:runClient
 ```
 
 Version-specific code is marked with Stonecutter comments such as `//? if >=26.2 {`.
