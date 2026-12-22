@@ -27,7 +27,13 @@ public class SelectedItemNameMixin {
 
 	//? if >=26.1 {
 	@Inject(method = "extractSelectedItemName", at = @At("HEAD"), cancellable = true)
-	//?} else {
+	//?} else if neoforge {
+	/*// NeoForge adds a parameter that moves the name up when there are more rows of hearts, and calls this version.
+	@Inject(method = "renderSelectedItemName(Lnet/minecraft/client/gui/GuiGraphics;I)V", at = @At("HEAD"), cancellable = true)
+	*///?} else if forge && >=1.20 {
+	/*// Forge does the same. The method is Forge's own, so its name is not remapped.
+	@Inject(method = "renderSelectedItemName(Lnet/minecraft/client/gui/GuiGraphics;I)V", at = @At("HEAD"), cancellable = true, remap = false)
+	*///?} else {
 	/*@Inject(method = "renderSelectedItemName", at = @At("HEAD"), cancellable = true)
 	*///?}
 	//? if >=26.2 {

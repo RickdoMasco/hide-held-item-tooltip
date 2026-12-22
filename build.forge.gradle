@@ -1,0 +1,103 @@
+// Builds the Forge and NeoForge versions. The Fabric versions use build.gradle.
+plugins {
+	// Which of the two is applied depends on the loader, see below.
+	id 'net.neoforged.moddev' version '2.0.151' apply false
+	id 'net.neoforged.moddev.legacyforge' version '2.0.151' apply false
+	id 'com.modrinth.minotaur' version '2.10.0'
+}
+
+def loader = project.name.substring(project.name.indexOf('-') + 1)
+def forge = loader == 'forge'
+def javaVersion = project.java_version as int
+
+apply plugin: 'java'
+sourceSets {
+	client {
+		compileClasspath += main.output
+		runtimeClasspath += main.output
+	}
+}
+apply plugin: forge ? 'net.neoforged.moddev.legacyforge' : 'net.neoforged.moddev'
+
+ext.modLoader = loader
+apply from: rootProject.file('gradle/shared.gradle')
+
+def modding = project.extensions.getByName(forge ? 'legacyForge' : 'neoForge')
+modding.with {
+	version = forge ? "${project.minecraft_version}-${project.loader_version}" : project.loader_version
+	addModdingDependenciesTo(sourceSets.client)
+	addModdingDependenciesTo(sourceSets.test)
+	mods {
+		hhitmod {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+	runs {
+		client {
+			client()
+			gameDirectory = project.file('run')
+		}
+	}
+}
+
+// Outside the development client Forge runs on other names (SRG). The refmap translates the one of the method the
+// mixin changes. From 1.20 on that method is Forge's own and keeps its name, see SelectedItemNameMixin.
+def refmap = forge && stonecutter.eval(project.minecraft_version, '<1.20') ? 'hhitmod.refmap.json' : null
+
+if (forge) {
+	dependencies {
+		clientAnnotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+	}
+	mixin {
+		add sourceSets.client, 'hhitmod.refmap.json'
+		config 'hhitmod.client.mixins.json'
+	}
+}
+
+tasks.withType(ProcessResources).configureEach {
+	def values = [
+			"version"             : project.version.toString(),
+			"minecraft_dependency": project.game_versions.split(' ').collect { "[${it}]" }.join(','),
+			"loader_min"          : project.loader_min,
+			"loader_major"        : project.loader_min.tokenize('.')[0],
+			"pack_format"         : project.findProperty('pack_format') ?: '0'
+	]
+	inputs.properties values
+	inputs.property 'refmap', refmap ?: ''
+	exclude 'fabric.mod.json', forge ? 'META-INF/neoforge.mods.toml' : 'META-INF/mods.toml'
+	if (!forge)
+		exclude 'pack.mcmeta'
+	filesMatching(['META-INF/*.toml', 'pack.mcmeta']) {
+		expand values
+	}
+	if (refmap) {
+		filesMatching('hhitmod.client.mixins.json') {
+			filter { line -> line.replace('"required": true,', "\"required\": true,\n  \"refmap\": \"${refmap}\",") }
+		}
+	}
+}
+
+// The mod list only accepts an icon in the root of the jar.
+processResources {
+	from(rootProject.file('src/main/resources/assets/hhitmod/icon.png')) {
+		rename { 'hhitmod.png' }
+	}
+}
+
+jar {
+	from sourceSets.client.output
+	if (refmap) {
+		// Written while the client classes are compiled.
+		from(tasks.named('compileClientJava').map { layout.buildDirectory.file("mixin/${refmap}") })
+	}
+	if (forge)
+		manifest.attributes 'MixinConfigs': 'hhitmod.client.mixins.json'
+}
+sourcesJar {
+	from sourceSets.client.allSource
+}
+
+modrinth {
+	uploadFile = forge ? reobfJar : jar
+}

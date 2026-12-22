@@ -11,7 +11,8 @@ on:
   pull_request:
     paths:
       - '.github/workflows/publish.yml'
-      - 'build.gradle'
+      - 'build*.gradle'
+      - 'gradle/shared.gradle'
       - 'gradle.properties'
       - 'versions/**'
       - 'changelog/**'

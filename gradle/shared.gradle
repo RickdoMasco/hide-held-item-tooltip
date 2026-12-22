@@ -1,0 +1,85 @@
+// The part of the build that is the same for every mod loader. The script that applies it sets ext.modLoader.
+def javaVersion = project.java_version as int
+def loader = project.modLoader
+
+// Lets the sources use conditions such as "//? if neoforge {".
+stonecutter.constants.match(loader, 'fabric', 'forge', 'neoforge')
+
+// Fabric keeps the short version number it had before there were other loaders.
+version = "${project.mod_version}+${project.minecraft_version}" + (loader == 'fabric' ? '' : "-${loader}")
+group = project.maven_group
+
+base {
+	archivesName = "hhitmod"
+}
+
+// Each loader has its own classes that start the mod; everything else is shared.
+def loaderClasses = [
+		fabric  : ['**/HHITFabricClient.java', '**/HHITModMenu.java'],
+		forge   : ['**/HHITForge.java', '**/HHITForgeClient.java', '**/HHITChatFeedback.java'],
+		neoforge: ['**/HHITNeoForge.java', '**/HHITChatFeedback.java']
+]
+sourceSets.client.java.exclude((loaderClasses.values().flatten() as Set) - loaderClasses[loader])
+
+// The settings screen has a separate version for Minecraft before 1.20.
+sourceSets.client.java.exclude(stonecutter.eval(project.minecraft_version, '<1.20')
+		? '**/HHITSettingsScreen.java' : '**/HHITOldSettingsScreen.java')
+
+sourceSets.test {
+	compileClasspath += sourceSets.client.output
+	runtimeClasspath += sourceSets.client.output
+}
+
+dependencies {
+	testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+tasks.withType(ProcessResources).configureEach {
+	inputs.property "java_version", javaVersion
+	filesMatching("hhitmod.client.mixins.json") {
+		expand "java_version": javaVersion
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = javaVersion
+}
+
+java {
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.toVersion(javaVersion)
+	targetCompatibility = JavaVersion.toVersion(javaVersion)
+}
+
+jar {
+	def archivesName = base.archivesName.get()
+	inputs.property "archivesName", archivesName
+
+	// Stonecutter builds each version in versions/<name>, so take LICENSE from the repository root.
+	from(rootProject.file("LICENSE")) {
+		rename { "${it}_$archivesName" }
+	}
+}
+
+// Upload to Modrinth with `./gradlew modrinth` (all versions). The publish workflow sets the token and
+// the changelog; MODRINTH_DEBUG=true prints what would be uploaded without uploading anything.
+def loaderName = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge'][loader]
+modrinth {
+	token = System.getenv("MODRINTH_TOKEN")
+	projectId = "hhit"
+	versionNumber = project.version
+	versionName = "HHIT ${project.mod_version} for ${loaderName} ${project.minecraft_version}"
+	versionType = System.getenv("MODRINTH_VERSION_TYPE") ?: "release"
+	// Minecraft versions one jar runs on: the build version plus same-API patch releases (gradle.properties).
+	gameVersions = project.game_versions.split(" ") as List
+	loaders = [loader]
+	changelog = System.getenv("MODRINTH_CHANGELOG") ?: "See https://github.com/RickdoMasco/hide-held-item-tooltip/releases"
+	debugMode = System.getenv("MODRINTH_DEBUG") == "true"
+}
