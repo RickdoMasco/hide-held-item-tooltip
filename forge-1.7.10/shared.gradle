@@ -1,0 +1,74 @@
+// The part of the build that the plain Forge jar and the GTNH jar have in common. The including build sets
+// ext.versionName (end of the jar name) and ext.modName (name in the mod list).
+import groovy.json.JsonSlurper
+
+def commonDir = file('../common')
+def rootProperties = new Properties()
+file('../gradle.properties').withInputStream { rootProperties.load(it) }
+
+group = 'com.rickdomasco'
+version = "${rootProperties.getProperty('mod_version')}+${versionName}"
+base.archivesName = 'hhitmod'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+sourceSets.main.java.srcDir '../common/src/main/java'
+
+minecraft {
+	mcVersion = '1.7.10'
+	username = 'Developer'
+	injectedTags.put('VERSION', project.version)
+}
+
+tasks.named('injectTags') {
+	outputClassName = 'com.rickdomasco.hidehelditemtooltip.Tags'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+}
+
+// Minecraft 1.7.10 reads en_US.lang files instead of en_us.json.
+def langSource = new File(commonDir, 'lang')
+def langOutput = layout.buildDirectory.dir('generated/lang')
+def generateLang = tasks.register('generateLang') {
+	inputs.dir langSource
+	outputs.dir langOutput
+	doLast {
+		def target = langOutput.get().dir('assets/hhitmod/lang').asFile
+		target.mkdirs()
+		langSource.listFiles().findAll { it.name.endsWith('.json') }.each { json ->
+			def (language, country) = json.name.replace('.json', '').split('_')
+			def lines = new JsonSlurper().parse(json, 'UTF-8').collect { key, text -> "$key=$text\n" }
+			new File(target, "${language}_${country.toUpperCase(Locale.ROOT)}.lang").setText(lines.join(''), 'UTF-8')
+		}
+	}
+}
+
+tasks.named('processResources') {
+	def values = [name: modName, version: project.version.toString()]
+	inputs.properties values
+	from generateLang
+	from(commonDir) {
+		include 'icon.png'
+	}
+	filesMatching('mcmod.info') {
+		expand values
+	}
+}
+
+tasks.named('jar') {
+	// Only the jar for players goes to build/libs.
+	destinationDirectory = layout.buildDirectory.dir('devlibs')
+	from('../LICENSE') {
+		rename { 'LICENSE_hhitmod' }
+	}
+}
+tasks.named('reobfJar') {
+	destinationDirectory = layout.buildDirectory.dir('libs')
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+	preserveFileTimestamps = false
+	reproducibleFileOrder = true
+}

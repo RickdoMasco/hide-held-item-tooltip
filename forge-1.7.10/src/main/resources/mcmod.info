@@ -1,0 +1,12 @@
+[
+	{
+		"modid": "hhitmod",
+		"name": "${name}",
+		"description": "Hides the item-name popup above the hotbar. Client-side only.",
+		"version": "${version}",
+		"mcversion": "1.7.10",
+		"url": "https://modrinth.com/mod/hhit",
+		"authorList": ["Rick_doMasco"],
+		"logoFile": "icon.png"
+	}
+]
