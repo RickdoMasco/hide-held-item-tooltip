@@ -1,0 +1,30 @@
+// The code every old version shares. The versions compile these sources into their own jar; this build only tests them.
+plugins {
+	id 'java'
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	// The oldest log4j the game ships with (1.7.10), so newer calls do not slip in.
+	compileOnly 'org.apache.logging.log4j:log4j-api:2.0-beta9'
+	testImplementation 'org.apache.logging.log4j:log4j-api:2.17.1'
+	testImplementation 'com.google.code.gson:gson:2.11.0'
+	testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+}
+
+// The game runs on Java 8; the tests may use newer calls.
+tasks.named('compileJava') {
+	options.release = 8
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
