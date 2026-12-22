@@ -25,11 +25,10 @@ final class Items1710 {
 			return null;
 		if (hasVariants(stack.getItem()))
 			id = ItemIds.withVariant(id, stack.getItemDamage());
-		return new HeldItem(id, customName(stack), ItemCategories.of(stack));
-	}
-
-	private static String customName(ItemStack stack) {
-		return stack.hasDisplayName() && !TinkersNames.isAutomatic(stack) ? stack.getDisplayName() : null;
+		HideCategory category = ItemCategories.of(stack);
+		if (TinkersNames.isAutomatic(stack))
+			return HeldItem.withAutomaticName(id, stack.getDisplayName(), category);
+		return new HeldItem(id, stack.hasDisplayName() ? stack.getDisplayName() : null, category);
 	}
 
 	/** The item with this ID, or {@code null} if there is none. */
