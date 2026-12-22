@@ -1,6 +1,8 @@
 package com.rickdomasco.hidehelditemtooltip.client;
 
 import com.rickdomasco.hidehelditemtooltip.HideCategory;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -29,6 +31,11 @@ import net.minecraft.item.ItemTool;
 final class ItemCategories {
 	private static final String SWORD_CLASS = "sword";
 	private static final int ARMOR_TYPES = 4;
+	/** Tinkers' Construct weapons, by name because it is optional. They deal damage without telling Forge or the game. */
+	private static final Set<String> TINKERS_WEAPONS = new HashSet<>(Arrays.asList(
+			"slimeknights.tconstruct.tools.item.BroadSword",
+			"slimeknights.tconstruct.tools.item.FryPan",
+			"slimeknights.tconstruct.tools.item.Scythe"));
 
 	private ItemCategories() {
 	}
@@ -59,7 +66,17 @@ final class ItemCategories {
 		return item instanceof ItemSword || item instanceof ItemBow || toolClasses.contains(SWORD_CLASS)
 				|| item.getItemUseAction(stack) == EnumAction.BOW
 				|| item.getAttributeModifiers(stack)
-						.containsKey(SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName());
+						.containsKey(SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName())
+				|| isTinkersWeapon(item);
+	}
+
+	private static boolean isTinkersWeapon(Item item) {
+		// The other swords of the mod extend its broadsword.
+		for (Class<?> type = item.getClass(); type != null; type = type.getSuperclass()) {
+			if (TINKERS_WEAPONS.contains(type.getName()))
+				return true;
+		}
+		return false;
 	}
 
 	private static boolean isArmor(Item item, ItemStack stack) {
