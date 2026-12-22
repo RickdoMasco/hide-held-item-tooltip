@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
@@ -77,7 +78,9 @@ final class ItemCategories {
 		Item item = stack.getItem();
 		return item instanceof ItemTool || item instanceof ItemHoe || item instanceof ItemShears
 				|| item instanceof ItemFishingRod || IS_TOOL_TYPE.get(item.getClass())
-				|| !item.getToolClasses(stack).isEmpty();
+				|| !item.getToolClasses(stack).isEmpty()
+				// Mining stone is enough, for example for the Atomic Disassembler of Mekanism.
+				|| item.canHarvestBlock(Blocks.stone, stack);
 	}
 
 	private static boolean isWeapon(ItemStack stack) {
