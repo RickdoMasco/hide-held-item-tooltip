@@ -4,6 +4,7 @@ import com.rickdomasco.hidehelditemtooltip.HideCategory;
 import java.util.Set;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
@@ -35,7 +36,7 @@ final class ItemCategories {
 		Item item = stack.getItem();
 		// Many modded tools and weapons extend none of the game's classes but do have Forge tool classes.
 		Set<String> toolClasses = item.getToolClasses(stack);
-		if (isTool(item, toolClasses))
+		if (isTool(item, stack, toolClasses))
 			return HideCategory.TOOLS;
 		if (isWeapon(item, stack, toolClasses))
 			return HideCategory.WEAPONS;
@@ -46,11 +47,15 @@ final class ItemCategories {
 		return isBlock(item) ? HideCategory.BLOCKS : HideCategory.OTHER;
 	}
 
-	private static boolean isTool(Item item, Set<String> toolClasses) {
+	private static boolean isTool(Item item, ItemStack stack, Set<String> toolClasses) {
 		if (item instanceof ItemTool || item instanceof ItemHoe || item instanceof ItemShears
 				|| item instanceof ItemFishingRod)
 			return true;
-		return !(item instanceof ItemSword) && toolClasses.stream().anyMatch(name -> !name.equals(SWORD_CLASS));
+		if (item instanceof ItemSword)
+			return false;
+		return toolClasses.stream().anyMatch(name -> !name.equals(SWORD_CLASS))
+				// Mining stone is enough, for example for the Atomic Disassembler of Mekanism.
+				|| item.canHarvestBlock(Blocks.STONE.getDefaultState(), stack);
 	}
 
 	private static boolean isWeapon(Item item, ItemStack stack, Set<String> toolClasses) {

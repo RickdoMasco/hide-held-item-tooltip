@@ -2,6 +2,7 @@ package com.rickdomasco.hidehelditemtooltip.client;
 
 import com.rickdomasco.hidehelditemtooltip.HideCategory;
 import java.util.Set;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.ArmorItem;
@@ -58,7 +59,9 @@ final class ItemCategories {
 		if (item instanceof SwordItem)
 			return false;
 		Set<ToolType> types = stack.getToolTypes();
-		return !types.isEmpty() && !types.contains(SWORD_TYPE) || hasTag(item, TOOL_TAGS);
+		return !types.isEmpty() && !types.contains(SWORD_TYPE) || hasTag(item, TOOL_TAGS)
+				// Mining stone is enough, for example for the Atomic Disassembler of Mekanism.
+				|| stack.isCorrectToolForDrops(Blocks.STONE.defaultBlockState());
 	}
 
 	private static boolean isWeapon(ItemStack stack, Item item) {
