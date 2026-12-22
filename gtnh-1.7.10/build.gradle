@@ -1,0 +1,54 @@
+plugins {
+	id 'java'
+	id 'com.gtnewhorizons.retrofuturagradle' version '2.0.10'
+}
+
+ext.versionName = '1.7.10-gtnh'
+ext.modName = 'HHIT Mod (GTNH)'
+
+apply from: '../forge-1.7.10/shared.gradle'
+
+def mixinTweaker = 'org.spongepowered.asm.launch.MixinTweaker'
+def mixinConfig = 'mixins.hhitmod.json'
+
+sourceSets.main {
+	java {
+		srcDir '../forge-1.7.10/src/main/java'
+		// This jar has its own mod class, and a mixin instead of the PopupHider.
+		exclude '**/HHITForgeMod.java', '**/PopupHider.java'
+	}
+	resources.srcDir '../forge-1.7.10/src/main/resources'
+}
+
+repositories {
+	maven {
+		name = 'GTNH Maven'
+		url = 'https://nexus.gtnewhorizons.com/repository/public/'
+		mavenContent {
+			includeGroup 'io.github.legacymoddingmc'
+		}
+	}
+}
+
+dependencies {
+	implementation('io.github.legacymoddingmc:unimixins:0.3.1:dev') {
+		transitive = false
+	}
+}
+
+tasks.named('jar') {
+	manifest.attributes(
+			'TweakClass': mixinTweaker,
+			'MixinConfigs': mixinConfig,
+			// Without these two Forge would load the jar only for its mixin and skip the mod inside.
+			'FMLCorePluginContainsFMLMod': 'true',
+			'ForceLoadAsMod': 'true')
+}
+
+minecraft {
+	extraTweakClasses.add(mixinTweaker)
+}
+
+tasks.named('runClient') {
+	extraArgs.addAll('--mixin', mixinConfig)
+}

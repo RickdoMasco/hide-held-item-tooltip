@@ -1,0 +1,10 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "com.rickdomasco.hidehelditemtooltip.mixin",
+	"compatibilityLevel": "JAVA_8",
+	"client": ["GuiIngameForgeMixin"],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

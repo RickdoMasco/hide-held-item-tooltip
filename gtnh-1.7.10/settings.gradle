@@ -1,0 +1,20 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = 'GTNH Maven'
+			url = 'https://nexus.gtnewhorizons.com/repository/public/'
+			mavenContent {
+				includeGroupByRegex 'com\\.gtnewhorizons(\\..+)?'
+			}
+		}
+		gradlePluginPortal()
+		mavenCentral()
+	}
+}
+
+plugins {
+	// Downloads the Java 8 JDK if the computer has none.
+	id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'hhitmod-gtnh-1.7.10'
