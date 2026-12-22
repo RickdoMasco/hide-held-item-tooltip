@@ -84,7 +84,8 @@ tasks.withType(ProcessResources).configureEach {
 	// fabric.mod.json has "minecraft": ["${minecraft_dependency}"], so the source file stays valid JSON;
 	// this fills in the inside of that list, e.g. 26.1", "26.1.1", "26.1.2
 	def minecraftDependency = supportedGameVersions.join('", "')
-	def loaderVersion = project.loader_version
+	// Modpacks for older versions often stay on an older loader than the one used to build.
+	def loaderVersion = project.findProperty("loader_min") ?: project.loader_version
 	inputs.property "version", version
 	inputs.property "minecraft_version", minecraftVersion
 	inputs.property "minecraft_dependency", minecraftDependency

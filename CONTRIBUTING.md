@@ -38,7 +38,7 @@ The development client also loads [Mod Menu](https://modrinth.com/mod/modmenu), 
 
 ## One source tree, several Minecraft versions
 
-The project uses [Stonecutter](https://stonecutter.kikugie.dev/). Each supported version has a `versions/<minecraft>/gradle.properties` with its Minecraft, Java, Fabric Loader, Fabric API and Mod Menu versions.
+The project uses [Stonecutter](https://stonecutter.kikugie.dev/). Each supported version has a `versions/<minecraft>/gradle.properties` with its Minecraft, Java, Fabric Loader, Fabric API and Mod Menu versions. `loader_min` is the oldest Fabric Loader the jar accepts; without it the jar asks for `loader_version`.
 
 The files in `src/` are written for the **active version**, `26.1.2`. Where an API differs between versions, the code is wrapped in version comments:
 
