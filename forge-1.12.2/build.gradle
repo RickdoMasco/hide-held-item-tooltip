@@ -1,0 +1,64 @@
+import groovy.json.JsonSlurper
+
+plugins {
+	id 'java'
+	id 'com.gtnewhorizons.retrofuturagradle' version '2.0.10'
+}
+
+def shared = new Properties()
+file('../gradle.properties').withInputStream { shared.load(it) }
+
+version = "${shared.mod_version}+1.12.2-forge"
+base.archivesName = 'hhitmod'
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(8)
+}
+
+minecraft {
+	mcVersion = '1.12.2'
+	mcpMappingChannel = 'stable'
+	mcpMappingVersion = '39'
+}
+
+sourceSets.main.java.srcDir '../common/src/main/java'
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+}
+
+// Minecraft before 1.13 reads key=value files instead of JSON.
+def generateLang = tasks.register('generateLang') {
+	def source = file('../common/lang')
+	def target = layout.buildDirectory.dir('generated/lang')
+	inputs.dir(source)
+	outputs.dir(target)
+	doLast {
+		def directory = new File(target.get().asFile, 'assets/hhitmod/lang')
+		directory.mkdirs()
+		source.listFiles().findAll { it.name.endsWith('.json') }.each { json ->
+			new File(directory, json.name.replace('.json', '.lang')).setText(
+					new JsonSlurper().parse(json, 'UTF-8').collect { key, value -> "$key=$value\n" }.join(), 'UTF-8')
+		}
+	}
+}
+
+tasks.named('processResources') {
+	def modVersion = shared.mod_version
+	inputs.property('version', modVersion)
+	filesMatching(['mcmod.info', 'version.properties']) {
+		expand(version: modVersion)
+	}
+	from(generateLang)
+	from('../common/icon.png')
+}
+
+tasks.named('jar') {
+	from('../LICENSE')
+	// Not for players: only the reobfuscated jar belongs in build/libs.
+	destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+
+tasks.named('reobfJar') {
+	destinationDirectory = base.libsDirectory
+}
