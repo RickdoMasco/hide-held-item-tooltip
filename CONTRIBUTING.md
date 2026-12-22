@@ -136,7 +136,7 @@ Pull requests that look generated and untested may be closed without a full revi
 3. Push a tag with the same version: `git tag v1.2.0 && git push origin v1.2.0`. Merging alone publishes nothing.
 4. The `publish` workflow builds every version, creates the GitHub release and uploads each jar to Modrinth. It needs the `MODRINTH_TOKEN` repository secret (a Modrinth personal access token with the "Create versions" scope).
 
-The old Forge versions have their own version number and are released from the `legacy-forge` branch with tags like `legacy-v1.0.0`. See the README of that branch.
+The old Forge versions are released from the `legacy-forge` branch with tags like `legacy-v1.4.1`. See the README of that branch. Both branches share one sequence of version numbers, because Modrinth lists their files together: before a release, take the next number that neither branch has used.
 
 To support a new Minecraft version, add it to `settings.gradle` and create `versions/<version>/gradle.properties`. For a new Forge or NeoForge version, add it to the list that uses `build.forge.gradle`, and check which `renderSelectedItemName` method the loader calls. A patch release with the same API (such as `26.1.1`) is added to `game_versions` of the existing version instead, after building and testing against it.
 
