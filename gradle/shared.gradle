@@ -37,6 +37,8 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	// Without this the log of a failed CI run does not say why a test failed.
+	testLogging.exceptionFormat = 'full'
 }
 
 tasks.withType(ProcessResources).configureEach {
