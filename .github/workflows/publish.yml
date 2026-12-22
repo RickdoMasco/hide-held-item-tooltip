@@ -1,0 +1,68 @@
+# Publishes the old versions when a tag like legacy-v1.0.0 is pushed: builds them, creates the GitHub release
+# and uploads each jar to Modrinth. The release notes are changelog/<mod_version>.md.
+# A manual run (Actions > publish > Run workflow, branch legacy-forge) builds and prints what would be uploaded,
+# without publishing anything.
+name: publish
+on:
+  push:
+    tags: ['legacy-v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      DRY_RUN: ${{ github.event_name != 'push' }}
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: collect jars
+        uses: actions/download-artifact@v7
+        with:
+          pattern: jar-*
+          path: jars
+          merge-multiple: true
+      - name: check version and token
+        id: version
+        env:
+          HAS_TOKEN: ${{ secrets.MODRINTH_TOKEN != '' }}
+        run: |
+          version=$(grep '^mod_version=' gradle.properties | cut -d= -f2 | tr -d '\r')
+          if [ "$DRY_RUN" = false ]; then
+            if [ "$HAS_TOKEN" != true ]; then
+              echo "The MODRINTH_TOKEN repository secret is missing; nothing was published" >&2
+              exit 1
+            fi
+            if [ "$GITHUB_REF_NAME" != "legacy-v$version" ]; then
+              echo "Tag $GITHUB_REF_NAME does not match mod_version=$version in gradle.properties" >&2
+              exit 1
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: check the Modrinth data
+        run: python3 .github/modrinth.py "${{ steps.version.outputs.version }}" jars --dry-run
+      - name: create GitHub release
+        if: env.DRY_RUN == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A rerun after a failed Modrinth upload finds the release already there: just refresh its jars.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" jars/*.jar --clobber
+          else
+            # "Latest" stays on the newest release of the main branch.
+            gh release create "$GITHUB_REF_NAME" jars/*.jar --latest=false \
+              --title "HHIT ${{ steps.version.outputs.version }} for old Forge versions" \
+              --notes-file "changelog/${{ steps.version.outputs.version }}.md"
+          fi
+      - name: upload to Modrinth
+        if: env.DRY_RUN == 'false'
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: python3 .github/modrinth.py "${{ steps.version.outputs.version }}" jars
