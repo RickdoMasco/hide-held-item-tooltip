@@ -1,3 +1,4 @@
+// Builds the Fabric versions. The Forge and NeoForge versions use build.forge.gradle.
 plugins {
 	// Which of the two is applied depends on the Minecraft version, see below.
 	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
@@ -10,16 +11,6 @@ plugins {
 def obfuscated = stonecutter.eval(project.minecraft_version, '<26.1')
 apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 def javaVersion = project.java_version as int
-
-version = "${project.mod_version}+${project.minecraft_version}"
-
-// Minecraft versions one jar runs on: the build version plus same-API patch releases (gradle.properties).
-def supportedGameVersions = project.game_versions.split(" ") as List
-group = project.maven_group
-
-base {
-	archivesName = "hhitmod"
-}
 
 repositories {
 	maven {
@@ -42,14 +33,8 @@ loom {
 	}
 }
 
-// The settings screen has a separate version for Minecraft before 1.20.
-sourceSets.client.java.exclude(stonecutter.eval(project.minecraft_version, '<1.20')
-		? '**/HHITSettingsScreen.java' : '**/HHITOldSettingsScreen.java')
-
-sourceSets.test {
-	compileClasspath += sourceSets.client.output
-	runtimeClasspath += sourceSets.client.output
-}
+ext.modLoader = 'fabric'
+apply from: rootProject.file('gradle/shared.gradle')
 
 // Old Fabric API and Mod Menu releases bring their own Fabric Loader; two copies stop the development client.
 def noLoader = { exclude group: 'net.fabricmc', module: 'fabric-loader' }
@@ -69,13 +54,6 @@ dependencies {
 	// Mod Menu is optional: compiled against, and loaded only in the development client.
 	add(obfuscated ? 'modCompileOnly' : 'compileOnly', "com.terraformersmc:modmenu:${project.modmenu_version}", noLoader)
 	add(obfuscated ? 'modLocalRuntime' : 'localRuntime', "com.terraformersmc:modmenu:${project.modmenu_version}", noLoader)
-
-	testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
-}
-
-tasks.named('test') {
-	useJUnitPlatform()
 }
 
 tasks.withType(ProcessResources).configureEach {
@@ -83,7 +61,7 @@ tasks.withType(ProcessResources).configureEach {
 	def minecraftVersion = project.minecraft_version
 	// fabric.mod.json has "minecraft": ["${minecraft_dependency}"], so the source file stays valid JSON;
 	// this fills in the inside of that list, e.g. 26.1", "26.1.1", "26.1.2
-	def minecraftDependency = supportedGameVersions.join('", "')
+	def minecraftDependency = (project.game_versions.split(' ') as List).join('", "')
 	// Modpacks for older versions often stay on an older loader than the one used to build.
 	def loaderVersion = project.findProperty("loader_min") ?: project.loader_version
 	inputs.property "version", version
@@ -92,12 +70,10 @@ tasks.withType(ProcessResources).configureEach {
 	inputs.property "loader_version", loaderVersion
 	inputs.property "java_version", javaVersion
 
+	exclude 'META-INF/*.toml', 'pack.mcmeta'
 	filesMatching("fabric.mod.json") {
 		expand "version": version, "minecraft_version": minecraftVersion, "minecraft_dependency": minecraftDependency,
 				"loader_version": loaderVersion, "java_version": javaVersion
-	}
-	filesMatching("hhitmod.client.mixins.json") {
-		expand "java_version": javaVersion
 	}
 }
 
@@ -108,60 +84,8 @@ tasks.withType(JavaExec).configureEach {
 	}
 }
 
-tasks.withType(JavaCompile).configureEach {
-	it.options.release = javaVersion
-}
-
-java {
-	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-	// if it is present.
-	// If you remove this line, sources will not be generated.
-	withSourcesJar()
-
-	sourceCompatibility = JavaVersion.toVersion(javaVersion)
-	targetCompatibility = JavaVersion.toVersion(javaVersion)
-}
-
-jar {
-	def archivesName = base.archivesName.get()
-	inputs.property "archivesName", archivesName
-
-	// Stonecutter builds each version in versions/<minecraft>, so take LICENSE from the repository root.
-	from(rootProject.file("LICENSE")) {
-		rename { "${it}_$archivesName" }
-	}
-}
-
-// configure the maven publication
-publishing {
-	publications {
-		create("mavenJava", MavenPublication) {
-			from components.java
-		}
-	}
-
-	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-	repositories {
-		// Add repositories to publish to here.
-		// Notice: This block does NOT have the same function as the block in the top level.
-		// The repositories here will be used for publishing your artifact, not for
-		// retrieving dependencies.
-	}
-}
-
-// Upload to Modrinth with `./gradlew modrinth` (all versions). The publish workflow sets the token and
-// the changelog; MODRINTH_DEBUG=true prints what would be uploaded without uploading anything.
 modrinth {
-	token = System.getenv("MODRINTH_TOKEN")
-	projectId = "hhit"
-	versionNumber = project.version
-	versionName = "HHIT ${project.mod_version} for Minecraft ${project.minecraft_version}"
-	versionType = System.getenv("MODRINTH_VERSION_TYPE") ?: "release"
 	uploadFile = obfuscated ? remapJar : jar
-	gameVersions = supportedGameVersions
-	loaders = ["fabric"]
-	changelog = System.getenv("MODRINTH_CHANGELOG") ?: "See https://github.com/RickdoMasco/hide-held-item-tooltip/releases"
-	debugMode = System.getenv("MODRINTH_DEBUG") == "true"
 	dependencies {
 		required.project "fabric-api"
 		optional.project "modmenu"

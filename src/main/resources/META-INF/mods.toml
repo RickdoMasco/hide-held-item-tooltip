@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[${loader_major},)"
+license = "CC0-1.0"
+issueTrackerURL = "https://github.com/RickdoMasco/hide-held-item-tooltip/issues"
+
+[[mods]]
+modId = "hhitmod"
+version = "${version}"
+displayName = "HHIT Mod"
+displayURL = "https://modrinth.com/mod/hhit"
+logoFile = "hhitmod.png"
+authors = "Rick_doMasco"
+description = "Client-side mod that hides or shows the held item tooltip."
+
+[[dependencies.hhitmod]]
+modId = "forge"
+mandatory = true
+versionRange = "[${loader_min},)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.hhitmod]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_dependency}"
+ordering = "NONE"
+side = "CLIENT"
