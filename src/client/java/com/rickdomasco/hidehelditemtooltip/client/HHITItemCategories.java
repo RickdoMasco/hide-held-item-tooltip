@@ -2,7 +2,7 @@ package com.rickdomasco.hidehelditemtooltip.client;
 
 //? if >=1.20.5
 import net.minecraft.core.component.DataComponents;
-//? if >=1.20.5
+//? if >=1.19.4
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -68,12 +68,14 @@ public final class HHITItemCategories {
 	/*// Before 1.20.5 there are no tags for most groups, so the item classes decide; mods extend them too.
 	private static boolean isTool(ItemStack stack) {
 		Item item = stack.getItem();
-		return item instanceof DiggerItem || item instanceof ShearsItem || item instanceof FishingRodItem;
+		return item instanceof DiggerItem || item instanceof ShearsItem || item instanceof FishingRodItem
+				|| hasToolTag(stack);
 	}
 
 	private static boolean isWeapon(ItemStack stack) {
 		Item item = stack.getItem();
-		return item instanceof SwordItem || item instanceof TridentItem || item instanceof ProjectileWeaponItem;
+		return item instanceof SwordItem || item instanceof TridentItem || item instanceof ProjectileWeaponItem
+				|| hasSwordTag(stack);
 	}
 
 	private static boolean isArmor(ItemStack stack) {
@@ -82,6 +84,25 @@ public final class HHITItemCategories {
 
 	private static boolean isFood(ItemStack stack) {
 		return stack.isEdible();
+	}
+	*///?}
+
+	//? if >=1.19.4 && <1.20.5 {
+	/*private static boolean hasToolTag(ItemStack stack) {
+		return stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.AXES) || stack.is(ItemTags.SHOVELS)
+				|| stack.is(ItemTags.HOES);
+	}
+
+	private static boolean hasSwordTag(ItemStack stack) {
+		return stack.is(ItemTags.SWORDS);
+	}
+	*///?} else if <1.19.4 {
+	/*private static boolean hasToolTag(ItemStack stack) {
+		return false;
+	}
+
+	private static boolean hasSwordTag(ItemStack stack) {
+		return false;
 	}
 	*///?}
 }
