@@ -80,7 +80,7 @@ I cannot guarantee the policy of any specific server or anti-cheat system.
 
 Every "yes" is its own jar, so pick the one for your Minecraft version and loader. Lines with several Minecraft versions share one jar.
 
-The Fabric jars need [Fabric API](https://modrinth.com/mod/fabric-api). The Forge and NeoForge jars need no other mod.
+The Fabric jars need [Fabric API](https://modrinth.com/mod/fabric-api). The Forge and NeoForge jars need no other mod, except the one for GT New Horizons: it needs [UniMixins](https://modrinth.com/mod/unimixins), which the pack already has.
 
 Versions from `1.18.2` on are built from this branch, all from the same source tree. The older ones are in the [`legacy-forge`](https://github.com/RickdoMasco/hide-held-item-tooltip/tree/legacy-forge) branch. [CONTRIBUTING.md](CONTRIBUTING.md#how-the-repository-is-organised) explains why.
 
