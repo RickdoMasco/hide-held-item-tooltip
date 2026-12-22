@@ -1,0 +1,68 @@
+import dev.architectury.pack200.java.Pack200Adapter
+import groovy.json.JsonSlurper
+
+plugins {
+	id 'java'
+	id 'gg.essential.loom' version '1.15.54'
+}
+
+def shared = new Properties()
+file('../gradle.properties').withInputStream { shared.load(it) }
+
+version = "${shared.mod_version}+1.8.9-forge"
+base.archivesName = 'hhitmod'
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(8)
+}
+
+loom.forge {
+	pack200Provider = new Pack200Adapter()
+}
+
+dependencies {
+	minecraft 'com.mojang:minecraft:1.8.9'
+	mappings 'de.oceanlabs.mcp:mcp_stable:22-1.8.9'
+	forge 'net.minecraftforge:forge:1.8.9-11.15.1.2318-1.8.9'
+}
+
+sourceSets.main {
+	java.srcDir '../common/src/main/java'
+	// This version of Forge looks for a mod's resources only next to its classes.
+	output.resourcesDir = java.classesDirectory
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+}
+
+// Minecraft before 1.13 reads key=value files instead of JSON, before 1.11 with names such as en_US.lang.
+def generateLang = tasks.register('generateLang') {
+	def source = file('../common/lang')
+	def target = layout.buildDirectory.dir('generated/lang')
+	inputs.dir(source)
+	outputs.dir(target)
+	doLast {
+		def directory = new File(target.get().asFile, 'assets/hhitmod/lang')
+		directory.mkdirs()
+		source.listFiles().findAll { it.name.endsWith('.json') }.each { json ->
+			def (language, country) = json.name.replace('.json', '').split('_')
+			new File(directory, "${language}_${country.toUpperCase(Locale.ROOT)}.lang").setText(
+					new JsonSlurper().parse(json, 'UTF-8').collect { key, value -> "$key=$value\n" }.join(), 'UTF-8')
+		}
+	}
+}
+
+tasks.named('processResources') {
+	def modVersion = shared.mod_version
+	inputs.property('version', modVersion)
+	filesMatching(['mcmod.info', 'version.properties']) {
+		expand(version: modVersion)
+	}
+	from(generateLang)
+	from('../common/icon.png')
+}
+
+tasks.named('jar') {
+	from('../LICENSE')
+}

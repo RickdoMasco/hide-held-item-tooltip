@@ -1,0 +1,12 @@
+[
+	{
+		"modid": "hhitmod",
+		"name": "HHIT Mod",
+		"description": "Hides the item name that appears above the hotbar when you switch items.",
+		"version": "${version}",
+		"mcversion": "1.8.9",
+		"url": "https://modrinth.com/mod/hhit",
+		"authorList": ["Rick_doMasco"],
+		"logoFile": "icon.png"
+	}
+]
