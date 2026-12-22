@@ -13,7 +13,7 @@
     "icon": "assets/hhitmod/icon.png",
     "environment": "client",
     "entrypoints": {
-        "client": ["com.rickdomasco.hidehelditemtooltip.client.HHITModClient"],
+        "client": ["com.rickdomasco.hidehelditemtooltip.client.HHITFabricClient"],
         "modmenu": ["com.rickdomasco.hidehelditemtooltip.client.HHITModMenu"]
     },
     "mixins": [
