@@ -126,6 +126,17 @@ class HHITCommandTest {
 	}
 
 	@Test
+	void automaticNamesAreBlacklistedButNotRenamed() {
+		held = HeldItem.withAutomaticName("TConstruct:pickaxe", "Iron Pickaxe", HideCategory.TOOLS);
+		run("renamed on");
+		assertTrue(settings.shouldHide(held));
+		run("blacklist add");
+		assertFalse(settings.shouldHide(held));
+		assertTrue(settings.shouldHide(
+				HeldItem.withAutomaticName("TConstruct:pickaxe", "Stone Pickaxe", HideCategory.TOOLS)));
+	}
+
+	@Test
 	void showsUsageAndOpensSettings() {
 		assertEquals("hhitmod.usage.header", run("gibberish"));
 		assertEquals("hhitmod.usage.blacklist_header", run("blacklist"));

@@ -34,7 +34,7 @@ public final class HHITSettings {
 
 	public boolean shouldHide(HeldItem item) {
 		return HideRule.shouldHide(hidingEnabled, categories.isHidden(item.category()),
-				blacklist.matches(item.itemId(), item.customName()), item.customName() != null, showRenamedItems);
+				blacklist.matches(item.itemId(), item.customName()), item.isRenamed(), showRenamedItems);
 	}
 
 	public boolean isHidingEnabled() {
