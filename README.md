@@ -17,7 +17,7 @@ This branch holds the versions for Minecraft before 1.18.2. Newer versions, the 
 There are two files for 1.7.10. **Install only one of them:**
 
 - `1.7.10-forge` is for normal Forge and every other modpack.
-- `1.7.10-gtnh` is made for GT New Horizons. It skips drawing the name with a mixin and leaves the game's own fields alone, so it does not get in the way of the many mods in the pack that also touch the HUD.
+- `1.7.10-gtnh` is made for GT New Horizons. It skips drawing the name with a mixin and leaves the game's own fields alone, so it does not get in the way of the many mods in the pack that also touch the HUD. It also hides the name of the held item in the pack's info HUD (InGame Info XML) at the left of the screen.
 
 Both sort the tools and weapons of big mods such as GregTech and Tinkers' Construct into the right category.
 
@@ -63,9 +63,9 @@ On Windows use `.\gradlew.bat`. The tests of the shared code run with `./gradlew
 
 ## Releasing (maintainers)
 
-1. Set `mod_version` in `gradle.properties`. It is one number for all the old versions and separate from the one on `main`.
+1. Set `mod_version` in `gradle.properties`. It is one number for all the old versions. Use the next number that neither this branch nor `main` has used, because Modrinth lists the files of both together.
 2. Write the release notes in `changelog/<version>.md`.
-3. Push a tag: `git tag legacy-v1.0.0 && git push origin legacy-v1.0.0`. The `publish` workflow builds everything, creates the GitHub release and uploads the jars to Modrinth.
+3. Push a tag: `git tag legacy-v1.4.1 && git push origin legacy-v1.4.1`. The `publish` workflow builds everything, creates the GitHub release and uploads the jars to Modrinth.
 
 ## AI disclosure
 
