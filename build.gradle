@@ -1,8 +1,15 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	// Which of the two is applied depends on the Minecraft version, see below.
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 	id 'maven-publish'
 	id 'com.modrinth.minotaur' version '2.10.0'
 }
+
+// Minecraft is obfuscated before 26.1: those versions need mappings and a remapped jar.
+def obfuscated = stonecutter.eval(project.minecraft_version, '<26.1')
+apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+def javaVersion = project.java_version as int
 
 version = "${project.mod_version}+${project.minecraft_version}"
 
@@ -35,22 +42,33 @@ loom {
 	}
 }
 
+// The settings screen has a separate version for Minecraft before 1.20.
+sourceSets.client.java.exclude(stonecutter.eval(project.minecraft_version, '<1.20')
+		? '**/HHITSettingsScreen.java' : '**/HHITOldSettingsScreen.java')
+
 sourceSets.test {
 	compileClasspath += sourceSets.client.output
 	runtimeClasspath += sourceSets.client.output
 }
 
+// Old Fabric API and Mod Menu releases bring their own Fabric Loader; two copies stop the development client.
+def noLoader = { exclude group: 'net.fabricmc', module: 'fabric-loader' }
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	if (obfuscated)
+		mappings loom.officialMojangMappings()
+	// Mods for obfuscated versions are remapped through the mod* configurations.
+	def modImpl = obfuscated ? 'modImplementation' : 'implementation'
+	add(modImpl, "net.fabricmc:fabric-loader:${project.loader_version}")
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	add(modImpl, "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}", noLoader)
 
 	// Mod Menu is optional: compiled against, and loaded only in the development client.
-	compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
-	localRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
+	add(obfuscated ? 'modCompileOnly' : 'compileOnly', "com.terraformersmc:modmenu:${project.modmenu_version}", noLoader)
+	add(obfuscated ? 'modLocalRuntime' : 'localRuntime', "com.terraformersmc:modmenu:${project.modmenu_version}", noLoader)
 
 	testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
@@ -60,7 +78,7 @@ tasks.named('test') {
 	useJUnitPlatform()
 }
 
-processResources {
+tasks.withType(ProcessResources).configureEach {
 	def version = project.version
 	def minecraftVersion = project.minecraft_version
 	// fabric.mod.json has "minecraft": ["${minecraft_dependency}"], so the source file stays valid JSON;
@@ -71,15 +89,26 @@ processResources {
 	inputs.property "minecraft_version", minecraftVersion
 	inputs.property "minecraft_dependency", minecraftDependency
 	inputs.property "loader_version", loaderVersion
+	inputs.property "java_version", javaVersion
 
 	filesMatching("fabric.mod.json") {
 		expand "version": version, "minecraft_version": minecraftVersion, "minecraft_dependency": minecraftDependency,
-				"loader_version": loaderVersion
+				"loader_version": loaderVersion, "java_version": javaVersion
+	}
+	filesMatching("hhitmod.client.mixins.json") {
+		expand "java_version": javaVersion
+	}
+}
+
+// Old Fabric Loader versions do not start on the Java version that runs Gradle, so start each client on its own.
+tasks.withType(JavaExec).configureEach {
+	javaLauncher = javaToolchains.launcherFor {
+		languageVersion = JavaLanguageVersion.of(javaVersion)
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
+	it.options.release = javaVersion
 }
 
 java {
@@ -88,8 +117,8 @@ java {
 	// If you remove this line, sources will not be generated.
 	withSourcesJar()
 
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	sourceCompatibility = JavaVersion.toVersion(javaVersion)
+	targetCompatibility = JavaVersion.toVersion(javaVersion)
 }
 
 jar {
@@ -127,7 +156,7 @@ modrinth {
 	versionNumber = project.version
 	versionName = "HHIT ${project.mod_version} for Minecraft ${project.minecraft_version}"
 	versionType = System.getenv("MODRINTH_VERSION_TYPE") ?: "release"
-	uploadFile = jar
+	uploadFile = obfuscated ? remapJar : jar
 	gameVersions = supportedGameVersions
 	loaders = ["fabric"]
 	changelog = System.getenv("MODRINTH_CHANGELOG") ?: "See https://github.com/RickdoMasco/hide-held-item-tooltip/releases"

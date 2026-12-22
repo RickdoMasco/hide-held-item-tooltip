@@ -4,20 +4,30 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.rickdomasco.hidehelditemtooltip.HHITMod;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
+//? if >=1.19 {
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+//?} else {
+/*import net.fabricmc.fabric.api.client.command.v1.ClientCommandManager;
+*///?}
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+//? if >=26.1 {
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+//?} else {
+/*import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+*///?}
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 public class HHITModClient implements ClientModInitializer {
+	//? if >=1.21.11 {
 	private static final KeyMapping.Category HHIT_CATEGORY = KeyMapping.Category.register(HHITMod.id("hotkeys"));
+	//?} else {
+	/*private static final String HHIT_CATEGORY = "key.category.hhitmod.hotkeys";
+	*///?}
 	static final String SAVE_FAILED_KEY = "hhitmod.chat.save_failed";
 
 	private static HHITConfig config;
@@ -41,12 +51,20 @@ public class HHITModClient implements ClientModInitializer {
 		showRenamedItems = config.getBoolean(HHITConfig.SHOW_RENAMED_ITEMS_KEY, false);
 		blacklist = HHITBlacklist.loadFrom(config);
 		categories = HHITCategories.loadFrom(config);
+		//? if >=1.19 {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> HHITCommands.register(dispatcher));
+		//?} else {
+		/*HHITCommands.register(ClientCommandManager.DISPATCHER);
+		*///?}
+		//? if >=26.1 {
 		KeyMappingHelper.registerKeyMapping(TOGGLE_KEY);
+		//?} else {
+		/*KeyBindingHelper.registerKeyBinding(TOGGLE_KEY);
+		*///?}
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (settingsScreenRequested) {
 				settingsScreenRequested = false;
-				openScreen(new HHITSettingsScreen(null));
+				openScreen(HHITCompat.createSettingsScreen(null));
 			}
 
 			if (!TOGGLE_KEY.consumeClick()) {
@@ -56,7 +74,7 @@ public class HHITModClient implements ClientModInitializer {
 			boolean saved = setHideHeldItemTooltipEnabled(!hideHeldItemTooltip);
 			showToggleFeedback(hideHeldItemTooltip);
 			if (!saved)
-				showMessage(Component.translatable(SAVE_FAILED_KEY).withStyle(ChatFormatting.RED));
+				showMessage(HHITText.translatable(SAVE_FAILED_KEY).withStyle(ChatFormatting.RED));
 		});
 
 		HHITMod.LOGGER.info("HHIT Mod client config loaded: hideHeldItemTooltip={}", hideHeldItemTooltip);
@@ -141,12 +159,11 @@ public class HHITModClient implements ClientModInitializer {
 	}
 
 	public static String itemId(ItemStack stack) {
-		return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+		return HHITCompat.itemId(stack.getItem());
 	}
 
 	public static String customName(ItemStack stack) {
-		Component name = stack.get(DataComponents.CUSTOM_NAME);
-		return name == null ? null : name.getString();
+		return HHITCompat.customName(stack);
 	}
 
 	/** Applies the setting and saves it. Returns {@code false} if the config file could not be written. */
@@ -182,12 +199,11 @@ public class HHITModClient implements ClientModInitializer {
 	}
 
 	public static void showToggleFeedback(boolean enabled) {
-		showMessage(Component.translatable(enabled ? "hhitmod.chat.hidden" : "hhitmod.chat.visible")
+		showMessage(HHITText.translatable(enabled ? "hhitmod.chat.hidden" : "hhitmod.chat.visible")
 				.withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
 	}
 
 	private static void showMessage(Component message) {
-		if (Minecraft.getInstance().player != null)
-			Minecraft.getInstance().player.sendSystemMessage(message);
+		HHITCompat.showChatMessage(message);
 	}
 }

@@ -2,9 +2,10 @@ package com.rickdomasco.hidehelditemtooltip;
 
 import net.fabricmc.api.ModInitializer;
 
+//? if >=1.21.11 {
 import net.minecraft.resources.Identifier;
+//?}
 
-import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,7 +18,9 @@ public class HHITMod implements ModInitializer {
 	public void onInitialize() {
 	}
 
-	public static Identifier id(@NonNull String path) {
+	//? if >=1.21.11 {
+	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
+	//?}
 }
