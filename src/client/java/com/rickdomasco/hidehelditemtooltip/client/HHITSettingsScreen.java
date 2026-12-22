@@ -5,7 +5,11 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
+//? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//?} else {
+/*import net.minecraft.client.gui.GuiGraphics;
+*///?}
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.StringWidget;
@@ -15,12 +19,10 @@ import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
+//? if >=1.21.11
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -42,6 +44,7 @@ public class HHITSettingsScreen extends Screen {
 	private Component saveError;
 	private final List<Button> categoryButtons = new ArrayList<>();
 	private BlacklistList list;
+	private int listTop;
 	private boolean capturingHotkey;
 
 	/** @param parent the screen to return to, or {@code null} to return to the game */
@@ -55,9 +58,18 @@ public class HHITSettingsScreen extends Screen {
 		// init() runs again when the window is resized; a fresh layout keeps the old header and footer
 		// widgets from being added a second time.
 		layout = new HeaderAndFooterLayout(this);
+		//? if >=1.20.5 {
 		layout.addTitleHeader(this.title, this.font);
+		//?} else {
+		/*layout.addToHeader(new StringWidget(this.title, this.font));
+		*///?}
 		// "Add held item" sits in the footer next to "Done", so the list gets the rest of the height.
+		//? if >=1.20.5 {
 		LinearLayout footer = layout.addToFooter(LinearLayout.horizontal().spacing(8));
+		//?} else {
+		/*LinearLayout footer = layout.addToFooter(
+				new LinearLayout(COLUMN_WIDTH * 2 + 8, 20, LinearLayout.Orientation.HORIZONTAL));
+		*///?}
 		addButton = footer.addChild(Button.builder(Component.translatable("hhitmod.settings.blacklist.add"),
 				button -> {
 					saved(HHITModClient.addToBlacklist(heldItem()) != HHITModClient.BlacklistChange.SAVE_FAILED);
@@ -82,8 +94,7 @@ public class HHITSettingsScreen extends Screen {
 		}).bounds(left + COLUMN_WIDTH + GAP, top, COLUMN_WIDTH, 20).build());
 		hotkeyButton.setTooltip(Tooltip.create(Component.translatable("hhitmod.settings.hotkey.tooltip")));
 
-		addRenderableWidget(new StringWidget(left, top + 24, ROW_WIDTH, 9,
-				Component.translatable("hhitmod.settings.categories"), this.font));
+		addRenderableWidget(sectionLabel(left, top + 24, "hhitmod.settings.categories"));
 		categoryButtons.clear();
 		int categoryWidth = (ROW_WIDTH - 2 * GAP) / 3;
 		for (HideCategory category : HideCategory.values()) {
@@ -103,11 +114,18 @@ public class HHITSettingsScreen extends Screen {
 		categoryButtons.add(renamedButton);
 		updateCategoryButtons();
 
-		addRenderableWidget(new StringWidget(left, top + 112, ROW_WIDTH, 9,
-				Component.translatable("hhitmod.settings.blacklist"), this.font));
+		addRenderableWidget(sectionLabel(left, top + 112, "hhitmod.settings.blacklist"));
 
-		int listY = top + 124;
-		list = addRenderableWidget(new BlacklistList(this.height - layout.getFooterHeight() - listY, listY));
+		listTop = top + 124;
+		list = addRenderableWidget(new BlacklistList(this.height - layout.getFooterHeight() - listTop, listTop));
+	}
+
+	private StringWidget sectionLabel(int x, int y, String key) {
+		StringWidget label = new StringWidget(x, y, ROW_WIDTH, 9, Component.translatable(key), this.font);
+		// Older versions center the text by default.
+		//? if <1.21.11
+		/*label.alignLeft();*/
+		return label;
 	}
 
 	/** Records whether the last change was saved, so a failure is shown instead of being lost on restart. */
@@ -159,12 +177,20 @@ public class HHITSettingsScreen extends Screen {
 	}
 
 	@Override
+	//? if >=1.21.11 {
 	public boolean keyPressed(KeyEvent event) {
+		boolean escape = event.isEscape();
+		InputConstants.Key pressed = InputConstants.getKey(event);
+	//?} else {
+	/*public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		boolean escape = keyCode == InputConstants.KEY_ESCAPE;
+		InputConstants.Key pressed = InputConstants.getKey(keyCode, scanCode);
+	*///?}
 		if (capturingHotkey) {
 			// Escape cancels instead of unbinding, so the hotkey cannot be lost by accident.
-			if (!event.isEscape()) {
+			if (!escape) {
 				KeyMapping key = HHITModClient.toggleKey();
-				key.setKey(InputConstants.getKey(event));
+				key.setKey(pressed);
 				KeyMapping.resetMapping();
 				this.minecraft.options.save();
 			}
@@ -172,22 +198,46 @@ public class HHITSettingsScreen extends Screen {
 			hotkeyButton.setMessage(hotkeyLabel());
 			return true;
 		}
+		//? if >=1.21.11 {
 		return super.keyPressed(event);
+		//?} else {
+		/*return super.keyPressed(keyCode, scanCode, modifiers);
+		*///?}
 	}
 
 	@Override
 	//? if >=26.4 {
 	/*public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
-	*///?} else {
+	*///?} else if >=26.1 {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-	//?}
+	//?} else {
+	/*public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+		drawOldBackground(graphics);
+		super.render(graphics, mouseX, mouseY, partialTick);
+	*///?}
 		if (saveError != null)
-			graphics.centeredText(this.font, saveError, this.width / 2, layout.getHeaderHeight() - 10, 0xFFFFFFFF);
+			drawCentered(graphics, saveError, layout.getHeaderHeight() - 10, 0xFFFFFFFF);
 		if (list.children().isEmpty())
-			graphics.centeredText(this.font, Component.translatable("hhitmod.settings.blacklist.empty"),
-					this.width / 2, list.getY() + 12, 0xFFA0A0A0);
+			drawCentered(graphics, Component.translatable("hhitmod.settings.blacklist.empty"), listTop + 12, 0xFFA0A0A0);
+	}
+
+	//? if <26.1 {
+	/*private void drawOldBackground(GuiGraphics graphics) {
+		// Since 1.20.2 screens draw their background by themselves.
+		//? if <1.20.2
+		renderBackground(graphics);
+	}
+	*///?}
+
+	//? if >=26.1 {
+	private void drawCentered(GuiGraphicsExtractor graphics, Component text, int y, int color) {
+		graphics.centeredText(this.font, text, this.width / 2, y, color);
+	//?} else {
+	/*private void drawCentered(GuiGraphics graphics, Component text, int y, int color) {
+		graphics.drawCenteredString(this.font, text, this.width / 2, y, color);
+	*///?}
 	}
 
 	@Override
@@ -197,7 +247,15 @@ public class HHITSettingsScreen extends Screen {
 
 	private class BlacklistList extends ContainerObjectSelectionList<BlacklistList.Row> {
 		BlacklistList(int height, int y) {
+			//? if >=1.20.5 {
 			super(HHITSettingsScreen.this.minecraft, HHITSettingsScreen.this.width, height, y, 24);
+			//?} else {
+			/*super(HHITSettingsScreen.this.minecraft, HHITSettingsScreen.this.width, HHITSettingsScreen.this.height,
+					y, y + height, 24);
+			// Otherwise the list paints dirt over the buttons above and below it.
+			setRenderBackground(false);
+			setRenderTopAndBottom(false);
+			*///?}
 			refresh();
 		}
 
@@ -212,18 +270,23 @@ public class HHITSettingsScreen extends Screen {
 			return ROW_WIDTH;
 		}
 
+		//? if <1.20.5 {
+		/*// The default position is made for narrower rows and would cover the remove buttons.
+		@Override
+		protected int getScrollbarPosition() {
+			return getRowRight() + 6;
+		}
+		*///?}
+
 		private class Row extends ContainerObjectSelectionList.Entry<Row> {
 			private final ItemStack icon;
 			private final Component label;
 			private final Button removeButton;
 
 			Row(HHITBlacklist.Entry entry) {
-				Identifier id = Identifier.tryParse(entry.itemId());
-				Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.getValue(id);
-				// Item components are bound only once a world is loaded; opening the screen from
-				// the title screen (Mod Menu) must not build an ItemStack, so show the name alone.
-				boolean componentsBound = item.builtInRegistryHolder().areComponentsBound();
-				icon = item == Items.AIR || !componentsBound ? ItemStack.EMPTY : new ItemStack(item);
+				Item item = HHITCompat.item(entry.itemId());
+				// On the title screen (Mod Menu) an ItemStack may not be available yet: show the name alone.
+				icon = item == Items.AIR || !HHITCompat.canCreateStack(item) ? ItemStack.EMPTY : new ItemStack(item);
 				Component name = item == Items.AIR
 						? Component.literal(entry.itemId())
 						: Component.translatable(item.getDescriptionId());
@@ -236,26 +299,45 @@ public class HHITSettingsScreen extends Screen {
 					refresh();
 				}).width(60).build();
 				if (entry.customName() != null && !icon.isEmpty())
-					icon.set(DataComponents.CUSTOM_NAME, Component.literal(entry.customName()));
+					HHITCompat.setCustomName(icon, entry.customName());
 			}
 
 			@Override
 			//? if >=26.4 {
 			/*public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
-			*///?} else {
+			*///?} else if >=26.1 {
 			public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered,
 					float partialTick) {
-			//?}
+			//?} else if >=1.21.11 {
+			/*public void renderContent(GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+			*///?} else {
+			/*public void render(GuiGraphics graphics, int index, int rowTop, int rowLeft, int rowWidth, int rowHeight,
+					int mouseX, int mouseY, boolean hovered, float partialTick) {
+			*///?}
+				//? if >=1.21.11 {
 				int x = getContentX();
+				int right = getContentRight();
 				int middle = getContentYMiddle();
+				//?} else {
+				/*int x = rowLeft;
+				int right = rowLeft + rowWidth - 4;
+				int middle = rowTop + rowHeight / 2;
+				*///?}
+				//? if >=26.1 {
 				graphics.item(icon, x, middle - 8);
 				graphics.text(HHITSettingsScreen.this.font, label, x + 22, middle - 4, 0xFFFFFFFF);
-				removeButton.setPosition(getContentRight() - removeButton.getWidth(), middle - 10);
+				//?} else {
+				/*graphics.renderItem(icon, x, middle - 8);
+				graphics.drawString(HHITSettingsScreen.this.font, label, x + 22, middle - 4, 0xFFFFFFFF);
+				*///?}
+				removeButton.setPosition(right - removeButton.getWidth(), middle - 10);
 				//? if >=26.4 {
 				/*removeButton.extractRenderState(graphics);
-				*///?} else {
+				*///?} else if >=26.1 {
 				removeButton.extractRenderState(graphics, mouseX, mouseY, partialTick);
-				//?}
+				//?} else {
+				/*removeButton.render(graphics, mouseX, mouseY, partialTick);
+				*///?}
 			}
 
 			@Override

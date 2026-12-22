@@ -12,7 +12,11 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
+//? if >=1.19 {
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+//?} else {
+/*import net.fabricmc.fabric.api.client.command.v1.FabricClientCommandSource;
+*///?}
 import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
 

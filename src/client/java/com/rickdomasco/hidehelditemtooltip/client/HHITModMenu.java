@@ -7,6 +7,6 @@ import com.terraformersmc.modmenu.api.ModMenuApi;
 public class HHITModMenu implements ModMenuApi {
 	@Override
 	public ConfigScreenFactory<?> getModConfigScreenFactory() {
-		return HHITSettingsScreen::new;
+		return HHITCompat::createSettingsScreen;
 	}
 }

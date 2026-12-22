@@ -25,7 +25,11 @@ public class SelectedItemNameMixin {
 	@Shadow
 	private ItemStack lastToolHighlight;
 
+	//? if >=26.1 {
 	@Inject(method = "extractSelectedItemName", at = @At("HEAD"), cancellable = true)
+	//?} else {
+	/*@Inject(method = "renderSelectedItemName", at = @At("HEAD"), cancellable = true)
+	*///?}
 	//? if >=26.2 {
 	/*private void hideHeldItemTooltip(GuiGraphicsExtractor extractor, CallbackInfo info) {
 	*///?} else {
