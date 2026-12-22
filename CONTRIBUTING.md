@@ -18,7 +18,7 @@ By contributing you agree that your work is released under [CC0-1.0](LICENSE), l
 
 ## Setup
 
-You need **JDK 25**.
+You need **JDK 25**. It builds every version. To start the game for an older version you also need the JDK that version runs on: **JDK 17** for 1.18.2, 1.19.2 and 1.20.1, **JDK 21** for 1.21.1 and 1.21.11. Gradle finds installed JDKs by itself.
 
 ```sh
 git clone https://github.com/RickdoMasco/hide-held-item-tooltip.git
@@ -38,7 +38,7 @@ The development client also loads [Mod Menu](https://modrinth.com/mod/modmenu), 
 
 ## One source tree, several Minecraft versions
 
-The project uses [Stonecutter](https://stonecutter.kikugie.dev/). Each supported version has a `versions/<minecraft>/gradle.properties` with its Minecraft, Fabric Loader, Fabric API and Mod Menu versions.
+The project uses [Stonecutter](https://stonecutter.kikugie.dev/). Each supported version has a `versions/<minecraft>/gradle.properties` with its Minecraft, Java, Fabric Loader, Fabric API and Mod Menu versions.
 
 The files in `src/` are written for the **active version**, `26.1.2`. Where an API differs between versions, the code is wrapped in version comments:
 
@@ -52,7 +52,12 @@ Minecraft.getInstance().setScreen(screen);
 
 To edit code for another version, switch the active version with the Gradle tasks in the `stonecutter` group (`Set active project to 26.3`, for example; IntelliJ lists them in the Gradle panel). **Run `Reset active project` before committing**, so `src/` is back on `26.1.2`.
 
-Keep version blocks as small as possible: only the lines that really differ.
+Keep version blocks as small as possible: only the lines that really differ. Calls that differ between versions and are used in several places go in `HHITCompat` and `HHITText`.
+
+Two things are different for the older versions:
+
+- Minecraft before 26.1 is obfuscated, so those versions use another Loom plugin with Mojang's mappings. `build.gradle` picks the plugin by itself.
+- Before 1.20 the settings screen is `HHITOldSettingsScreen`, because the game had none of the layout classes that `HHITSettingsScreen` uses. Change both when you change one.
 
 ## Tests
 

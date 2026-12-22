@@ -58,6 +58,13 @@ I cannot guarantee the policy of any specific server or anti-cheat system.
 
 ## Supported versions
 
+HHIT is a Fabric mod and needs [Fabric API](https://modrinth.com/mod/fabric-api). Each line below is one jar:
+
+- Minecraft `1.18.2`
+- Minecraft `1.19.2`
+- Minecraft `1.20.1`
+- Minecraft `1.21.1`
+- Minecraft `1.21.11`
 - Minecraft `26.1`, `26.1.1` and `26.1.2` (one jar)
 - Minecraft `26.2`
 - Minecraft `26.3`
