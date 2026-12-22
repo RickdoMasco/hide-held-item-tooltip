@@ -8,45 +8,48 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
-//? if >=1.19 {
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-//?} else {
-/*import net.fabricmc.fabric.api.client.command.v1.FabricClientCommandSource;
-*///?}
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import org.junit.jupiter.api.Test;
 
 /** Translations are not loaded in unit tests, so messages read back as their translation keys. */
 class HHITCommandsTest {
 	private final List<String> feedback = new ArrayList<>();
-	private final FabricClientCommandSource source = (FabricClientCommandSource) Proxy.newProxyInstance(
-			FabricClientCommandSource.class.getClassLoader(),
-			new Class<?>[] {FabricClientCommandSource.class},
-			(proxy, method, arguments) -> {
-				if (method.getName().equals("sendFeedback") || method.getName().equals("sendError"))
-					feedback.add(((Component) arguments[0]).getString());
-				return null;
-			});
+	private final HHITFeedback source = new HHITFeedback() {
+		@Override
+		public void sendFeedback(Component message) {
+			feedback.add(message.getString());
+		}
 
-	private CommandDispatcher<FabricClientCommandSource> dispatcher() {
-		CommandDispatcher<FabricClientCommandSource> dispatcher = new CommandDispatcher<>();
-		HHITCommands.register(dispatcher);
+		@Override
+		public void sendError(Component message) {
+			feedback.add(message.getString());
+		}
+
+		@Override
+		public ItemStack heldItem() {
+			return ItemStack.EMPTY;
+		}
+	};
+
+	private CommandDispatcher<HHITFeedback> dispatcher() {
+		CommandDispatcher<HHITFeedback> dispatcher = new CommandDispatcher<>();
+		HHITCommands.register(dispatcher, source -> source);
 		return dispatcher;
 	}
 
 	private String lastNode(String command) {
-		ParseResults<FabricClientCommandSource> parse = dispatcher().parse(command, source);
+		ParseResults<HHITFeedback> parse = dispatcher().parse(command, source);
 		var nodes = parse.getContext().getNodes();
 		return nodes.get(nodes.size() - 1).getNode().getName();
 	}
 
 	@Test
-	void serverCommandsStayUnknownSoFabricForwardsThem() {
-		// Fabric sends a command to the server only for dispatcherUnknownCommand / dispatcherParseException.
+	void serverCommandsStayUnknownSoTheLoaderForwardsThem() {
+		// Fabric and Forge send a command to the server only for dispatcherUnknownCommand / dispatcherParseException.
 		for (String command : List.of("gamemode creative", "tp @s 0 64 0", "HHIT", "help")) {
 			CommandSyntaxException exception = assertThrows(CommandSyntaxException.class,
 					() -> dispatcher().execute(command, source), command);

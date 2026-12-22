@@ -2,19 +2,8 @@ package com.rickdomasco.hidehelditemtooltip.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.rickdomasco.hidehelditemtooltip.HHITMod;
+import java.nio.file.Path;
 import java.util.List;
-import net.fabricmc.api.ClientModInitializer;
-//? if >=1.19 {
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-//?} else {
-/*import net.fabricmc.fabric.api.client.command.v1.ClientCommandManager;
-*///?}
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-//? if >=26.1 {
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-//?} else {
-/*import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-*///?}
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -22,7 +11,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-public class HHITModClient implements ClientModInitializer {
+/** The state and logic of the mod. Each mod loader has its own class that starts it and calls {@link #tick()}. */
+public final class HHITModClient {
 	//? if >=1.21.11 {
 	private static final KeyMapping.Category HHIT_CATEGORY = KeyMapping.Category.register(HHITMod.id("hotkeys"));
 	//?} else {
@@ -41,9 +31,12 @@ public class HHITModClient implements ClientModInitializer {
 			InputConstants.KEY_H,
 			HHIT_CATEGORY);
 
-	@Override
-	public void onInitializeClient() {
-		config = HHITConfig.createDefault();
+	private HHITModClient() {
+	}
+
+	/** Loads the settings. Called once by the mod loader's own class. */
+	static void start(Path configDirectory) {
+		config = new HHITConfig(configDirectory.resolve(HHITMod.MOD_ID + ".properties"));
 		config.load();
 		hideHeldItemTooltip = config.getBoolean(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY, hideHeldItemTooltip);
 		if (!config.contains(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY))
@@ -51,33 +44,23 @@ public class HHITModClient implements ClientModInitializer {
 		showRenamedItems = config.getBoolean(HHITConfig.SHOW_RENAMED_ITEMS_KEY, false);
 		blacklist = HHITBlacklist.loadFrom(config);
 		categories = HHITCategories.loadFrom(config);
-		//? if >=1.19 {
-		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> HHITCommands.register(dispatcher));
-		//?} else {
-		/*HHITCommands.register(ClientCommandManager.DISPATCHER);
-		*///?}
-		//? if >=26.1 {
-		KeyMappingHelper.registerKeyMapping(TOGGLE_KEY);
-		//?} else {
-		/*KeyBindingHelper.registerKeyBinding(TOGGLE_KEY);
-		*///?}
-		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			if (settingsScreenRequested) {
-				settingsScreenRequested = false;
-				openScreen(HHITCompat.createSettingsScreen(null));
-			}
-
-			if (!TOGGLE_KEY.consumeClick()) {
-				return;
-			}
-
-			boolean saved = setHideHeldItemTooltipEnabled(!hideHeldItemTooltip);
-			showToggleFeedback(hideHeldItemTooltip);
-			if (!saved)
-				showMessage(HHITText.translatable(SAVE_FAILED_KEY).withStyle(ChatFormatting.RED));
-		});
-
 		HHITMod.LOGGER.info("HHIT Mod client config loaded: hideHeldItemTooltip={}", hideHeldItemTooltip);
+	}
+
+	/** Called by the mod loader's own class at the end of every client tick. */
+	static void tick() {
+		if (settingsScreenRequested) {
+			settingsScreenRequested = false;
+			openScreen(HHITCompat.createSettingsScreen(null));
+		}
+
+		if (!TOGGLE_KEY.consumeClick())
+			return;
+
+		boolean saved = setHideHeldItemTooltipEnabled(!hideHeldItemTooltip);
+		showToggleFeedback(hideHeldItemTooltip);
+		if (!saved)
+			showMessage(HHITText.translatable(SAVE_FAILED_KEY).withStyle(ChatFormatting.RED));
 	}
 
 	public static boolean isHideHeldItemTooltipEnabled() {

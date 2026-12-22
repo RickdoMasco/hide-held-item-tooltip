@@ -3,6 +3,7 @@ package com.rickdomasco.hidehelditemtooltip.client;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -14,21 +15,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
-//? if >=26.1 {
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
-//?} else if >=1.19 {
-/*import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
-*///?} else {
-/*import net.fabricmc.fabric.api.client.command.v1.ClientCommandManager;
-*///?}
-//? if >=1.19 {
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-//?} else {
-/*import net.fabricmc.fabric.api.client.command.v1.FabricClientCommandSource;
-*///?}
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -36,46 +26,54 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Registers the client-side {@code /hhit} command.
+ * Registers the client-side {@code /hhit} command. {@code C} is the mod loader's command source, which is only
+ * used to get a {@link HHITFeedback}.
  *
- * <p>The root {@code hhit} node is a plain literal on purpose. Fabric only forwards a command to the
+ * <p>The root {@code hhit} node is a plain literal on purpose. The mod loader only forwards a command to the
  * server when the client dispatcher reports it as unknown, so a custom argument at the root would
  * reject every server command. Subcommands below it are case-insensitive.
  */
-public final class HHITCommands {
+public final class HHITCommands<C> {
 	private static final String ITEM_ARGUMENT = "item";
 	private static final String AIR = "minecraft:air";
 
 	/** Whether an item ID exists in the item registry. A field so tests can run without the game registries. */
 	static Predicate<String> itemExists = itemId -> HHITCompat.item(itemId) != Items.AIR;
 
-	private HHITCommands() {
+	private final Function<C, HHITFeedback> feedback;
+
+	private HHITCommands(Function<C, HHITFeedback> feedback) {
+		this.feedback = feedback;
 	}
 
-	public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-		//? if >=26.1 {
-		dispatcher.register(ClientCommands.literal("hhit")
-		//?} else {
-		/*dispatcher.register(ClientCommandManager.literal("hhit")
-		*///?}
-				.executes(context -> toggle(context.getSource()))
-				.then(subcommand("on").executes(context -> setEnabled(context.getSource(), true)))
-				.then(subcommand("off").executes(context -> setEnabled(context.getSource(), false)))
+	public static <C> void register(CommandDispatcher<C> dispatcher, Function<C, HHITFeedback> feedback) {
+		new HHITCommands<>(feedback).register(dispatcher);
+	}
+
+	private HHITFeedback source(CommandContext<C> context) {
+		return feedback.apply(context.getSource());
+	}
+
+	private void register(CommandDispatcher<C> dispatcher) {
+		dispatcher.register(LiteralArgumentBuilder.<C>literal("hhit")
+				.executes(context -> toggle(source(context)))
+				.then(subcommand("on").executes(context -> setEnabled(source(context), true)))
+				.then(subcommand("off").executes(context -> setEnabled(source(context), false)))
 				.then(subcommand("settings").executes(context -> openSettings()))
 				.then(categoryCommand())
 				.then(subcommand("renamed")
-						.executes(context -> setShowRenamed(context.getSource(), !HHITModClient.isShowRenamedItemsEnabled()))
-						.then(subcommand("on").executes(context -> setShowRenamed(context.getSource(), true)))
-						.then(subcommand("off").executes(context -> setShowRenamed(context.getSource(), false))))
+						.executes(context -> setShowRenamed(source(context), !HHITModClient.isShowRenamedItemsEnabled()))
+						.then(subcommand("on").executes(context -> setShowRenamed(source(context), true)))
+						.then(subcommand("off").executes(context -> setShowRenamed(source(context), false))))
 				.then(subcommand("blacklist")
-						.executes(context -> showBlacklistUsage(context.getSource()))
-						.then(subcommand("add").executes(context -> changeBlacklist(context.getSource(), true))
+						.executes(context -> showBlacklistUsage(source(context)))
+						.then(subcommand("add").executes(context -> changeBlacklist(source(context), true))
 								.then(itemArgument(HHITCommands::registeredItemIds)
-										.executes(context -> changeBlacklistById(context.getSource(), context.getArgument(ITEM_ARGUMENT, String.class), true))))
-						.then(subcommand("remove").executes(context -> changeBlacklist(context.getSource(), false))
+										.executes(context -> changeBlacklistById(source(context), context.getArgument(ITEM_ARGUMENT, String.class), true))))
+						.then(subcommand("remove").executes(context -> changeBlacklist(source(context), false))
 								.then(itemArgument(HHITCommands::blacklistedItemIds)
-										.executes(context -> changeBlacklistById(context.getSource(), context.getArgument(ITEM_ARGUMENT, String.class), false))))
-						.then(subcommand("list").executes(context -> listBlacklist(context.getSource())))
+										.executes(context -> changeBlacklistById(source(context), context.getArgument(ITEM_ARGUMENT, String.class), false))))
+						.then(subcommand("list").executes(context -> listBlacklist(source(context))))
 						.then(unknownSubcommand(HHITCommands::showBlacklistUsage, "add", "remove", "list")))
 				.then(unknownSubcommand(HHITCommands::showUsage, "on", "off", "settings", "category", "renamed", "blacklist")));
 	}
@@ -85,8 +83,8 @@ public final class HHITCommands {
 	 * readable hint instead of a Brigadier error. Rejecting the real names keeps Brigadier's ambiguity
 	 * check quiet.
 	 */
-	private static RequiredArgumentBuilder<FabricClientCommandSource, String> unknownSubcommand(
-			ToIntFunction<FabricClientCommandSource> usage, String... known) {
+	private RequiredArgumentBuilder<C, String> unknownSubcommand(
+			ToIntFunction<HHITFeedback> usage, String... known) {
 		ArgumentType<String> type = new ArgumentType<>() {
 			@Override
 			public String parse(StringReader reader) throws CommandSyntaxException {
@@ -106,12 +104,12 @@ public final class HHITCommands {
 				return List.of("?");
 			}
 		};
-		return RequiredArgumentBuilder.<FabricClientCommandSource, String>argument("unknown", type)
-				.executes(context -> usage.applyAsInt(context.getSource()));
+		return RequiredArgumentBuilder.<C, String>argument("unknown", type)
+				.executes(context -> usage.applyAsInt(source(context)));
 	}
 
 	/** A subcommand node that matches its name regardless of case. */
-	static RequiredArgumentBuilder<FabricClientCommandSource, String> subcommand(String name) {
+	private RequiredArgumentBuilder<C, String> subcommand(String name) {
 		ArgumentType<String> type = new ArgumentType<>() {
 			@Override
 			public String parse(StringReader reader) throws CommandSyntaxException {
@@ -143,7 +141,7 @@ public final class HHITCommands {
 	 * An item ID such as {@code minecraft:diamond_sword} or {@code diamond_sword}. It takes any word and
 	 * leaves the checks to the command, so a typo gets a readable error instead of a Brigadier one.
 	 */
-	private static RequiredArgumentBuilder<FabricClientCommandSource, String> itemArgument(Supplier<Collection<String>> suggestions) {
+	private RequiredArgumentBuilder<C, String> itemArgument(Supplier<Collection<String>> suggestions) {
 		ArgumentType<String> type = new ArgumentType<>() {
 			@Override
 			public String parse(StringReader reader) {
@@ -195,22 +193,22 @@ public final class HHITCommands {
 		return HHITCompat.normalizeId(input);
 	}
 
-	private static RequiredArgumentBuilder<FabricClientCommandSource, String> categoryCommand() {
-		RequiredArgumentBuilder<FabricClientCommandSource, String> node = subcommand("category")
-				.executes(context -> showCategories(context.getSource()));
+	private RequiredArgumentBuilder<C, String> categoryCommand() {
+		RequiredArgumentBuilder<C, String> node = subcommand("category")
+				.executes(context -> showCategories(source(context)));
 		String[] ids = new String[HideCategory.values().length];
 		for (HideCategory category : HideCategory.values()) {
 			ids[category.ordinal()] = category.id();
 			node.then(subcommand(category.id())
-					.executes(context -> setCategoryHidden(context.getSource(), category,
+					.executes(context -> setCategoryHidden(source(context), category,
 							!HHITModClient.isCategoryHidden(category)))
-					.then(subcommand("on").executes(context -> setCategoryHidden(context.getSource(), category, true)))
-					.then(subcommand("off").executes(context -> setCategoryHidden(context.getSource(), category, false))));
+					.then(subcommand("on").executes(context -> setCategoryHidden(source(context), category, true)))
+					.then(subcommand("off").executes(context -> setCategoryHidden(source(context), category, false))));
 		}
 		return node.then(unknownSubcommand(HHITCommands::showCategories, ids));
 	}
 
-	private static int setCategoryHidden(FabricClientCommandSource source, HideCategory category, boolean hide) {
+	private static int setCategoryHidden(HHITFeedback source, HideCategory category, boolean hide) {
 		boolean saved = HHITModClient.setCategoryHidden(category, hide);
 		source.sendFeedback(HHITText.translatable(hide ? "hhitmod.chat.category.hidden" : "hhitmod.chat.category.visible",
 				HHITText.translatable(category.translationKey())).withStyle(hide ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
@@ -221,7 +219,7 @@ public final class HHITCommands {
 		return 1;
 	}
 
-	private static int setShowRenamed(FabricClientCommandSource source, boolean show) {
+	private static int setShowRenamed(HHITFeedback source, boolean show) {
 		boolean saved = HHITModClient.setShowRenamedItemsEnabled(show);
 		source.sendFeedback(HHITText.translatable(show ? "hhitmod.chat.renamed.shown" : "hhitmod.chat.renamed.default")
 				.withStyle(show ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
@@ -232,7 +230,7 @@ public final class HHITCommands {
 		return 1;
 	}
 
-	private static int showCategories(FabricClientCommandSource source) {
+	private static int showCategories(HHITFeedback source) {
 		source.sendFeedback(HHITText.translatable("hhitmod.usage.categories").withStyle(ChatFormatting.GOLD));
 		for (HideCategory category : HideCategory.values()) {
 			boolean hidden = HHITModClient.isCategoryHidden(category);
@@ -244,15 +242,15 @@ public final class HHITCommands {
 		return 0;
 	}
 
-	private static void categoryUsageLine(FabricClientCommandSource source) {
+	private static void categoryUsageLine(HHITFeedback source) {
 		usageLine(source, "/hhit category <name> [on | off]", "hhitmod.usage.category");
 	}
 
-	private static int toggle(FabricClientCommandSource source) {
+	private static int toggle(HHITFeedback source) {
 		return setEnabled(source, !HHITModClient.isHideHeldItemTooltipEnabled());
 	}
 
-	private static int setEnabled(FabricClientCommandSource source, boolean enabled) {
+	private static int setEnabled(HHITFeedback source, boolean enabled) {
 		boolean saved = HHITModClient.setHideHeldItemTooltipEnabled(enabled);
 		showState(source, enabled);
 		if (!saved) {
@@ -267,8 +265,8 @@ public final class HHITCommands {
 		return 1;
 	}
 
-	private static int changeBlacklist(FabricClientCommandSource source, boolean add) {
-		ItemStack stack = source.getPlayer().getMainHandItem();
+	private static int changeBlacklist(HHITFeedback source, boolean add) {
+		ItemStack stack = source.heldItem();
 		if (stack.isEmpty()) {
 			source.sendError(HHITText.translatable("hhitmod.chat.hold_item"));
 			return 0;
@@ -285,7 +283,7 @@ public final class HHITCommands {
 	 * Adds or removes the entry for every item of a type. Only {@code add} checks that the item exists, so
 	 * an entry for an item of a removed mod can still be removed.
 	 */
-	private static int changeBlacklistById(FabricClientCommandSource source, String input, boolean add) {
+	private static int changeBlacklistById(HHITFeedback source, String input, boolean add) {
 		String itemId = normalizeItemId(input);
 		if (itemId == null || (add && !itemExists.test(itemId))) {
 			source.sendError(HHITText.translatable("hhitmod.chat.unknown_item", input));
@@ -298,7 +296,7 @@ public final class HHITCommands {
 				: HHITModClient.removeFromBlacklist(entry));
 	}
 
-	private static int reportBlacklistChange(FabricClientCommandSource source, boolean add, Component description,
+	private static int reportBlacklistChange(HHITFeedback source, boolean add, Component description,
 			HHITModClient.BlacklistChange change) {
 		switch (change) {
 			case CHANGED -> source.sendFeedback(HHITText.translatable(
@@ -312,7 +310,7 @@ public final class HHITCommands {
 		return change == HHITModClient.BlacklistChange.SAVE_FAILED ? 0 : 1;
 	}
 
-	private static int listBlacklist(FabricClientCommandSource source) {
+	private static int listBlacklist(HHITFeedback source) {
 		List<HHITBlacklist.Entry> entries = HHITModClient.blacklistEntries();
 		if (entries.isEmpty()) {
 			source.sendFeedback(HHITText.translatable("hhitmod.chat.blacklist.empty").withStyle(ChatFormatting.YELLOW));
@@ -325,7 +323,7 @@ public final class HHITCommands {
 		return entries.size();
 	}
 
-	private static int showUsage(FabricClientCommandSource source) {
+	private static int showUsage(HHITFeedback source) {
 		source.sendFeedback(HHITText.translatable("hhitmod.usage.header").withStyle(ChatFormatting.GOLD));
 		usageLine(source, "/hhit", "hhitmod.usage.toggle");
 		usageLine(source, "/hhit on | off", "hhitmod.usage.on_off");
@@ -336,18 +334,18 @@ public final class HHITCommands {
 		return 0;
 	}
 
-	private static int showBlacklistUsage(FabricClientCommandSource source) {
+	private static int showBlacklistUsage(HHITFeedback source) {
 		source.sendFeedback(HHITText.translatable("hhitmod.usage.blacklist_header").withStyle(ChatFormatting.GOLD));
 		blacklistUsageLines(source);
 		return 0;
 	}
 
-	private static void blacklistUsageLines(FabricClientCommandSource source) {
+	private static void blacklistUsageLines(HHITFeedback source) {
 		usageLine(source, "/hhit blacklist add | remove [item]", "hhitmod.usage.blacklist_add");
 		usageLine(source, "/hhit blacklist list", "hhitmod.usage.blacklist_list");
 	}
 
-	private static void usageLine(FabricClientCommandSource source, String command, String descriptionKey) {
+	private static void usageLine(HHITFeedback source, String command, String descriptionKey) {
 		source.sendFeedback(HHITText.literal(" " + command).withStyle(ChatFormatting.AQUA)
 				.append(HHITText.literal(" - ").append(HHITText.translatable(descriptionKey))
 						.withStyle(ChatFormatting.GRAY)));
@@ -362,7 +360,7 @@ public final class HHITCommands {
 				: HHITText.translatable("hhitmod.chat.entry.named", name, entry.customName());
 	}
 
-	private static void showState(FabricClientCommandSource source, boolean hidden) {
+	private static void showState(HHITFeedback source, boolean hidden) {
 		source.sendFeedback(HHITText.translatable(hidden ? "hhitmod.chat.hidden" : "hhitmod.chat.visible")
 				.withStyle(hidden ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
 	}

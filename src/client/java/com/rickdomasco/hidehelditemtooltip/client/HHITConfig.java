@@ -10,7 +10,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Properties;
 import java.util.Set;
-import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * Client configuration stored as a properties file, by default {@code config/hhitmod.properties}.
@@ -28,10 +27,6 @@ public final class HHITConfig {
 
 	public HHITConfig(Path file) {
 		this.file = file;
-	}
-
-	public static HHITConfig createDefault() {
-		return new HHITConfig(FabricLoader.getInstance().getConfigDir().resolve(HHITMod.MOD_ID + ".properties"));
 	}
 
 	/** Reads the file. Returns {@code false} if it existed but could not be read. */
