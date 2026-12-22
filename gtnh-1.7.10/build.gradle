@@ -26,12 +26,17 @@ repositories {
 		url = 'https://nexus.gtnewhorizons.com/repository/public/'
 		mavenContent {
 			includeGroup 'io.github.legacymoddingmc'
+			includeGroup 'com.github.GTNewHorizons'
 		}
 	}
 }
 
 dependencies {
 	implementation('io.github.legacymoddingmc:unimixins:0.3.1:dev') {
+		transitive = false
+	}
+	// Optional in the game: the mixin into it is only loaded when the mod is there.
+	compileOnly('com.github.GTNewHorizons:InGame-Info-XML:2.9.10:dev') {
 		transitive = false
 	}
 }
