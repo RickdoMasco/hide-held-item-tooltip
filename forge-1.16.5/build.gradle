@@ -1,0 +1,77 @@
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle' version '6.0.54'
+	id 'org.spongepowered.mixin' version '0.7.38'
+}
+
+// The mod version is the same for every old Minecraft version, so it is read from the parent folder.
+def shared = new Properties()
+file('../gradle.properties').withInputStream { shared.load(it) }
+
+group = 'com.rickdomasco'
+version = "${shared.mod_version}+${minecraft_version}-forge"
+base.archivesName = 'hhitmod'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+sourceSets.main.java.srcDir '../common/src/main/java'
+
+minecraft {
+	mappings channel: 'official', version: minecraft_version
+
+	runs {
+		configureEach {
+			workingDirectory project.file('run')
+			property 'forge.logging.console.level', 'info'
+			mods {
+				hhitmod {
+					source sourceSets.main
+				}
+			}
+		}
+		client {}
+		server {
+			workingDirectory project.file('run/server')
+			args '--nogui'
+		}
+	}
+}
+
+mixin {
+	add sourceSets.main, 'hhitmod.refmap.json'
+	config 'hhitmod.mixins.json'
+}
+
+dependencies {
+	minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+	annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+}
+
+processResources {
+	def properties = [version: shared.mod_version]
+	inputs.properties properties
+	filesMatching('META-INF/mods.toml') {
+		expand properties
+	}
+	from('../common/lang') {
+		into 'assets/hhitmod/lang'
+	}
+	from '../common/icon.png'
+}
+
+jar {
+	from('../LICENSE') {
+		rename { 'LICENSE_hhitmod' }
+	}
+	finalizedBy 'reobfJar'
+}
+
+// Same sources, same jar.
+tasks.withType(AbstractArchiveTask).configureEach {
+	preserveFileTimestamps = false
+	reproducibleFileOrder = true
+}
