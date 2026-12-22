@@ -2,6 +2,8 @@ package com.rickdomasco.hidehelditemtooltip.client;
 
 import com.rickdomasco.hidehelditemtooltip.HideCategory;
 import java.util.Set;
+import net.minecraft.entity.ai.attributes.Attributes;
+import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.FishingRodItem;
@@ -12,6 +14,7 @@ import net.minecraft.item.ShootableItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolItem;
 import net.minecraft.item.TridentItem;
+import net.minecraft.item.UseAction;
 import net.minecraft.tags.ITag;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ResourceLocation;
@@ -60,7 +63,10 @@ final class ItemCategories {
 
 	private static boolean isWeapon(ItemStack stack, Item item) {
 		return item instanceof SwordItem || item instanceof TridentItem || item instanceof ShootableItem
-				|| stack.getToolTypes().contains(SWORD_TYPE) || hasTag(item, WEAPON_TAGS);
+				|| stack.getToolTypes().contains(SWORD_TYPE) || hasTag(item, WEAPON_TAGS)
+				// Modded guns are often aimed like a bow, and other modded weapons at least add attack damage.
+				|| stack.getUseAnimation() == UseAction.BOW
+				|| stack.getAttributeModifiers(EquipmentSlotType.MAINHAND).containsKey(Attributes.ATTACK_DAMAGE);
 	}
 
 	/** Looks the tags up by name, because most of them exist only if some mod adds them. */
