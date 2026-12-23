@@ -25,10 +25,13 @@ public class SelectedItemNameMixin {
 	@Shadow
 	private ItemStack lastToolHighlight;
 
-	//? if >=26.1 {
+	//? if neoforge && >=26.1 {
+	/*// NeoForge adds a parameter that moves the name up when there are more rows of hearts, and calls this version.
+	@Inject(method = "extractSelectedItemName(Lnet/minecraft/client/gui/GuiGraphicsExtractor;I)V", at = @At("HEAD"), cancellable = true)
+	*///?} else if >=26.1 {
 	@Inject(method = "extractSelectedItemName", at = @At("HEAD"), cancellable = true)
 	//?} else if neoforge {
-	/*// NeoForge adds a parameter that moves the name up when there are more rows of hearts, and calls this version.
+	/*// The same, under the older name of the method.
 	@Inject(method = "renderSelectedItemName(Lnet/minecraft/client/gui/GuiGraphics;I)V", at = @At("HEAD"), cancellable = true)
 	*///?} else if forge && >=1.20 {
 	/*// Forge does the same. The method is Forge's own, so its name is not remapped.
@@ -36,7 +39,7 @@ public class SelectedItemNameMixin {
 	*///?} else {
 	/*@Inject(method = "renderSelectedItemName", at = @At("HEAD"), cancellable = true)
 	*///?}
-	//? if >=26.2 {
+	//? if fabric && >=26.2 {
 	/*private void hideHeldItemTooltip(GuiGraphicsExtractor extractor, CallbackInfo info) {
 	*///?} else {
 	private void hideHeldItemTooltip(CallbackInfo info) {
