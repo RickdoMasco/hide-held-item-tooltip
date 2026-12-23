@@ -1,0 +1,48 @@
+# Uploads the jars of a finished GitHub release to CurseForge, for this branch and for legacy-forge.
+# Run it by hand after a release: Actions > curseforge > Run workflow, or
+#   gh workflow run curseforge.yml -f tag=v1.4.4 -f dry_run=false
+name: curseforge
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the release, such as v1.4.4 or legacy-v1.4.3
+        required: true
+      files:
+        description: Which jars to upload
+        default: '*.jar'
+      dry_run:
+        description: Only print what would be uploaded
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TAG: ${{ inputs.tag }}
+      FILES: ${{ inputs.files }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: download the release
+        run: |
+          gh release download "$TAG" --dir jars --pattern "$FILES"
+          gh release view "$TAG" --json body --jq .body > notes.md
+      - name: show what would be uploaded
+        run: python3 .github/curseforge.py jars notes.md --dry-run
+      - name: upload to CurseForge
+        if: ${{ !inputs.dry_run }}
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          if [ -z "$CURSEFORGE_TOKEN" ]; then
+            echo "The CURSEFORGE_TOKEN repository secret is missing; nothing was uploaded" >&2
+            exit 1
+          fi
+          python3 .github/curseforge.py jars notes.md
