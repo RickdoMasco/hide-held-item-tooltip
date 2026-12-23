@@ -37,7 +37,7 @@ The rest of this page is about `main`, unless it says otherwise.
 
 ## Setup
 
-You need **JDK 25**. It builds every version. To start the game for an older version you also need the JDK that version runs on: **JDK 17** for 1.18.2, 1.19.2 and 1.20.1, **JDK 21** for 1.21.1 and 1.21.11. The Forge and NeoForge versions need that JDK for building as well. Gradle finds installed JDKs by itself.
+You need **JDK 25**, which runs Gradle and builds the Fabric versions. To start the game for an older version you also need the JDK that version runs on: **JDK 17** for 1.18.2, 1.19.2 and 1.20.1, **JDK 21** for 1.21.1 and 1.21.11. The Forge and NeoForge versions need that JDK for building as well. Gradle finds installed JDKs by itself.
 
 ```sh
 git clone https://github.com/RickdoMasco/hide-held-item-tooltip.git
@@ -117,7 +117,7 @@ Texts live in `src/client/resources/assets/hhitmod/lang/`. `en_us.json` is the s
 
 - Branch names describe the change: `feat/blacklist-search`, `fix/settings-crash`, `docs/readme-typo`, `ci/cache`.
 - Commit messages start with a type: `feat:`, `fix:`, `docs:`, `ci:`, `chore:`, `test:` or `refactor:`, then say what changed in a short sentence.
-- Pull requests target the default branch.
+- Pull requests target `main`. Only changes to the old versions (1.7.10 to 1.16.5) target `legacy-forge`.
 
 ## Use of AI
 
