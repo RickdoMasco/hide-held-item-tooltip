@@ -54,8 +54,11 @@ public final class HHITClient {
 		public void onClientTick(TickEvent.ClientTickEvent event) {
 			if (event.phase != TickEvent.Phase.END)
 				return;
-			while (TOGGLE_KEY.isPressed())
-				command.setEnabled(!settings.isHidingEnabled());
+			while (TOGGLE_KEY.isPressed()) {
+				// In this version the game also reports the H of F3 + H, its own shortcut for advanced tooltips.
+				if (!Keyboard.isKeyDown(Keyboard.KEY_F3))
+					command.setEnabled(!settings.isHidingEnabled());
+			}
 			if (openSettings) {
 				openSettings = false;
 				Minecraft.getMinecraft().displayGuiScreen(new HHITSettingsScreen(null));
