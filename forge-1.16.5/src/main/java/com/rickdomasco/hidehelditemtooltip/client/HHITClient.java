@@ -46,7 +46,8 @@ public final class HHITClient {
 
 	/** Whether the name popup should be hidden for the given held item. */
 	public static boolean shouldHide(ItemStack stack) {
-		return !stack.isEmpty() && settings.shouldHide(HHITForgeGame.describe(stack));
+		// Asked every frame while the name is on screen, so skip the work when nothing is hidden.
+		return settings.isHidingEnabled() && !stack.isEmpty() && settings.shouldHide(HHITForgeGame.describe(stack));
 	}
 
 	static HHITSettings settings() {
