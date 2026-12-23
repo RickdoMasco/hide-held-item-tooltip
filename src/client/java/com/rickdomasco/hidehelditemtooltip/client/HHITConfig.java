@@ -15,8 +15,9 @@ import java.util.Set;
  * Client configuration stored as a properties file, by default {@code config/hhitmod.properties}.
  *
  * <p>Values are kept in memory and written back with {@link #save()}, so keys this version does not
- * know about are preserved. A file that cannot be read is moved aside to {@code <name>.broken} and the
- * defaults are used, so a corrupted file never blocks saving new settings.
+ * know about are preserved. A corrupted file is moved aside to {@code <name>.broken} and the defaults are used,
+ * so it never blocks saving new settings. A file that is only blocked, for example by another program, is left
+ * alone: nothing is saved until the next start, because that would replace settings nobody has read.
  */
 public final class HHITConfig {
 	public static final String HIDE_HELD_ITEM_TOOLTIP_KEY = "hideHeldItemTooltip";
@@ -24,6 +25,7 @@ public final class HHITConfig {
 
 	private final Path file;
 	private final Properties properties = new Properties();
+	private boolean blocked;
 
 	public HHITConfig(Path file) {
 		this.file = file;
@@ -32,13 +34,20 @@ public final class HHITConfig {
 	/** Reads the file. Returns {@code false} if it existed but could not be read. */
 	public boolean load() {
 		properties.clear();
+		blocked = false;
 		if (Files.notExists(file))
 			return true;
 
 		try (InputStream inputStream = Files.newInputStream(file)) {
 			properties.load(inputStream);
 			return true;
-		} catch (IOException | IllegalArgumentException exception) {
+		} catch (IOException exception) {
+			properties.clear();
+			blocked = true;
+			HHITMod.LOGGER.warn("Failed to read HHIT config at {}. It stays as it is, and changes are not saved until the next start.",
+					file, exception);
+			return false;
+		} catch (IllegalArgumentException exception) {
 			properties.clear();
 			Path backup = file.resolveSibling(file.getFileName() + ".broken");
 			HHITMod.LOGGER.warn("Failed to read HHIT config at {}. Using defaults and moving it to {}.",
@@ -81,8 +90,13 @@ public final class HHITConfig {
 		properties.keySet().removeIf(key -> key.toString().startsWith(prefix));
 	}
 
-	/** Writes the file through a temporary file, so a crash never leaves it half written. */
+	/**
+	 * Writes the file through a temporary file, so a crash never leaves it half written. Returns {@code false} if
+	 * that failed, or if the file was blocked when it should have been read.
+	 */
 	public boolean save() {
+		if (blocked)
+			return false;
 		try {
 			Path directory = file.toAbsolutePath().getParent();
 			Files.createDirectories(directory);
