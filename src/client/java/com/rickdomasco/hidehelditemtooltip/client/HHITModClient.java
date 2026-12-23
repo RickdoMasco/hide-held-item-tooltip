@@ -37,9 +37,10 @@ public final class HHITModClient {
 	/** Loads the settings. Called once by the mod loader's own class. */
 	static void start(Path configDirectory) {
 		config = new HHITConfig(configDirectory.resolve(HHITMod.MOD_ID + ".properties"));
-		config.load();
+		boolean readable = config.load();
 		hideHeldItemTooltip = config.getBoolean(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY, hideHeldItemTooltip);
-		if (!config.contains(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY))
+		// Create the file on the first start, but never write over one that could not be read.
+		if (readable && !config.contains(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY))
 			setHideHeldItemTooltipEnabled(hideHeldItemTooltip);
 		showRenamedItems = config.getBoolean(HHITConfig.SHOW_RENAMED_ITEMS_KEY, false);
 		blacklist = HHITBlacklist.loadFrom(config);
@@ -90,6 +91,9 @@ public final class HHITModClient {
 
 	/** Whether the name popup should be hidden for the given held item. */
 	public static boolean shouldHideHeldItemTooltip(ItemStack stack) {
+		// Asked every frame while the name is on screen, so skip the work when nothing is hidden.
+		if (!hideHeldItemTooltip)
+			return false;
 		String customName = customName(stack);
 		return HideRule.shouldHide(hideHeldItemTooltip,
 				categories.isHidden(HHITItemCategories.of(stack)),
@@ -104,12 +108,12 @@ public final class HHITModClient {
 
 	public enum BlacklistChange { CHANGED, UNCHANGED, SAVE_FAILED }
 
-	/** Adds an exception for the stack: by item type, or by item type and exact custom name if it has one. */
 	/** Whether {@link #addToBlacklist(ItemStack)} would change nothing for this stack. */
 	public static boolean isInBlacklist(ItemStack stack) {
 		return blacklist.entries().contains(new HHITBlacklist.Entry(itemId(stack), customName(stack)));
 	}
 
+	/** Adds an exception for the stack: by item type, or by item type and exact custom name if it has one. */
 	public static BlacklistChange addToBlacklist(ItemStack stack) {
 		return addToBlacklist(new HHITBlacklist.Entry(itemId(stack), customName(stack)));
 	}
@@ -120,6 +124,8 @@ public final class HHITModClient {
 		if (saveBlacklist())
 			return BlacklistChange.CHANGED;
 		blacklist.remove(entry.itemId(), entry.customName());
+		// Otherwise the next change of any setting would save the entry after all.
+		blacklist.saveTo(config);
 		return BlacklistChange.SAVE_FAILED;
 	}
 
@@ -133,6 +139,7 @@ public final class HHITModClient {
 		if (saveBlacklist())
 			return BlacklistChange.CHANGED;
 		blacklist.add(entry.itemId(), entry.customName());
+		blacklist.saveTo(config);
 		return BlacklistChange.SAVE_FAILED;
 	}
 
