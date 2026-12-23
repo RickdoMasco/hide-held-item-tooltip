@@ -1,0 +1,21 @@
+// Downloads from Google's copy of Maven Central instead of Maven Central itself, which sometimes blocks a build
+// machine for too many requests. The build workflow installs it; builds on your own computer do not use it.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def central = ['https://repo.maven.apache.org/maven2', 'https://repo1.maven.org/maven2']
+
+def useMirror = { repositories ->
+	repositories.withType(MavenArtifactRepository).configureEach { repository ->
+		if (repository.url.toString().replaceAll('/+$', '') in central)
+			repository.url = uri(mirror)
+	}
+}
+
+beforeSettings { settings ->
+	useMirror(settings.buildscript.repositories)
+	useMirror(settings.pluginManagement.repositories)
+	useMirror(settings.dependencyResolutionManagement.repositories)
+}
+allprojects { project ->
+	useMirror(project.buildscript.repositories)
+	useMirror(project.repositories)
+}
