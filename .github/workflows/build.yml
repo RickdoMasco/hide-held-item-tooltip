@@ -33,14 +33,14 @@ jobs:
           # The only cache this branch can read is the big one of main, which holds nothing these versions need.
           cache-disabled: true
       - name: build
-        # Downloads sometimes fail, so try again then: first with Google's copy of Maven Central, next with Maven
-        # Central itself, then with both again after a wait. Other errors stop at once.
+        # Downloads sometimes fail, so try again then: at once with Google's copy of Maven Central, then with both
+        # again after a wait. Other errors stop at once.
         run: |
           chmod +x build-all.sh gradlew */gradlew
           set -o pipefail
           mirror="${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/mirror.init.gradle"
           mkdir -p "$(dirname "$mirror")"
-          for try in mirror:0 central:0 mirror:120 central:300; do
+          for try in central:0 mirror:0 central:120 mirror:300; do
             source=${try%:*} wait=${try#*:}
             if [ "$wait" != 0 ]; then
               echo "Trying again in $wait seconds" >&2
