@@ -21,7 +21,7 @@ body:
     attributes:
       label: HHIT version
       description: Shown in Mod Menu or in the jar's file name.
-      placeholder: "1.4.2"
+      placeholder: "1.4.4"
     validations:
       required: true
   - type: textarea
