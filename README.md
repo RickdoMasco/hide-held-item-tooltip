@@ -4,8 +4,10 @@ HHIT stands for Hide Held Item Tooltip.
 
 ## What it does
 
-This mod hides the item-name tooltip that appears when you hold an item.
+This mod hides the item name that pops up above the hotbar when you hold or switch items.
 It is client-side only.
+
+**Download:** [Modrinth](https://modrinth.com/mod/hhit/versions) or [GitHub releases](https://github.com/RickdoMasco/hide-held-item-tooltip/releases). Put the jar in your `mods` folder. [Which file do I need?](#supported-versions)
 
 ## Screenshots
 
@@ -78,7 +80,9 @@ I cannot guarantee the policy of any specific server or anti-cheat system.
 | `1.8.9` | | yes | |
 | `1.7.10` | | yes, and a separate file for GT New Horizons | |
 
-Every "yes" is its own jar, so pick the one for your Minecraft version and loader. Lines with several Minecraft versions share one jar. NeoForge itself is still in beta for 26.4.1.
+Every "yes" is its own jar, so pick the one for your Minecraft version and loader. Lines with several Minecraft versions share one jar. NeoForge itself is still in beta for 26.4.1. Versions that are not listed, such as 1.21.4, are not supported.
+
+File names look like `hhitmod-<HHIT version>+<Minecraft version>`, followed by `-forge` or `-neoforge`. Fabric files have nothing after the Minecraft version. For 26.4 take the `26.4.1` file, for 26.1 and 26.1.1 the `26.1.2` file (Fabric only). The files for 1.7.10 to 1.16.5 are in the releases named "for old Forge versions".
 
 The Fabric jars need [Fabric API](https://modrinth.com/mod/fabric-api). The Forge and NeoForge jars need no other mod, except the one for GT New Horizons: it needs [UniMixins](https://modrinth.com/mod/unimixins), which the pack already has.
 
@@ -86,7 +90,7 @@ Versions from `1.18.2` on are built from this branch, all from the same source t
 
 ## Build
 
-On Windows, build the mod from the project root with:
+You need JDK 25, and for the Forge and NeoForge versions also JDK 17 and 21 ([details](CONTRIBUTING.md#setup)). On Windows, build the mod from the project root with:
 
 ```powershell
 .\gradlew.bat build
@@ -106,6 +110,7 @@ Version-specific code is marked with Stonecutter comments such as `//? if >=26.2
 ## Availability
 
 - [Modrinth](https://modrinth.com/mod/hhit)
+- [GitHub releases](https://github.com/RickdoMasco/hide-held-item-tooltip/releases)
 
 ## Contributing
 
