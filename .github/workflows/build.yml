@@ -9,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -28,14 +29,20 @@ jobs:
             25
       - name: setup gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          # The only cache this branch can read is the big one of main, which holds nothing these versions need.
+          cache-disabled: true
       - name: build
-        # Downloads from the old Maven repositories sometimes fail; building has no side effects, so retry.
+        # Downloads sometimes fail for a few minutes, so try again then, waiting longer each time. Other errors stop at once.
         run: |
           chmod +x build-all.sh gradlew */gradlew
-          for attempt in 1 2 3; do
-            ./build-all.sh ${{ matrix.version }} && exit 0
-            echo "Build attempt $attempt failed, retrying" >&2
-            sleep 20
+          set -o pipefail
+          for wait in 60 180 300 0; do
+            ./build-all.sh ${{ matrix.version }} 2>&1 | tee "$RUNNER_TEMP/build.log" && exit 0
+            grep -qE 'Could not (resolve|GET|HEAD|download)|was not found in any of|Failed to download|Too Many Requests|timed out|Connection reset' "$RUNNER_TEMP/build.log" || exit 1
+            [ "$wait" = 0 ] && break
+            echo "A download failed, trying again in $wait seconds" >&2
+            sleep "$wait"
           done
           exit 1
       - name: capture jar
