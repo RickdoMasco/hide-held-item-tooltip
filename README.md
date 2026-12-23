@@ -64,10 +64,10 @@ I cannot guarantee the policy of any specific server or anti-cheat system.
 
 | Minecraft | Fabric | Forge | NeoForge |
 | --- | --- | --- | --- |
-| `26.4`, `26.4.1` | yes | | |
-| `26.3` | yes | | |
-| `26.2` | yes | | |
-| `26.1`, `26.1.1`, `26.1.2` | yes | | |
+| `26.4`, `26.4.1` | yes | | 26.4.1 only |
+| `26.3` | yes | | yes |
+| `26.2` | yes | | yes |
+| `26.1`, `26.1.1`, `26.1.2` | yes | | 26.1.2 only |
 | `1.21.11` | yes | | |
 | `1.21.1` | yes | | yes |
 | `1.20.1` | yes | yes | |
@@ -78,7 +78,7 @@ I cannot guarantee the policy of any specific server or anti-cheat system.
 | `1.8.9` | | yes | |
 | `1.7.10` | | yes, and a separate file for GT New Horizons | |
 
-Every "yes" is its own jar, so pick the one for your Minecraft version and loader. Lines with several Minecraft versions share one jar.
+Every "yes" is its own jar, so pick the one for your Minecraft version and loader. Lines with several Minecraft versions share one jar. NeoForge itself is still in beta for 26.4.1.
 
 The Fabric jars need [Fabric API](https://modrinth.com/mod/fabric-api). The Forge and NeoForge jars need no other mod, except the one for GT New Horizons: it needs [UniMixins](https://modrinth.com/mod/unimixins), which the pack already has.
 
