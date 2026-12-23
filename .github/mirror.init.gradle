@@ -4,15 +4,21 @@
 def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
 def central = ['https://repo.maven.apache.org/maven2', 'https://repo1.maven.org/maven2']
 
+def isCentral = { url -> url.toString().replaceAll('/+$', '') in central }
 def useMirror = { repositories ->
 	repositories.withType(MavenArtifactRepository).configureEach { repository ->
-		if (repository.url.toString().replaceAll('/+$', '') in central)
+		if (isCentral(repository.url))
 			repository.url = uri(mirror)
+		// Loom adds Maven Central as a second address to Mojang's repository.
+		if (repository.artifactUrls.any(isCentral))
+			repository.artifactUrls = repository.artifactUrls.collect { isCentral(it) ? uri(mirror) : it }
 	}
 }
 
 beforeSettings { settings ->
 	useMirror(settings.buildscript.repositories)
+	// The Gradle plugin portal sends requests for ordinary libraries on to Maven Central, so ask the copy before it.
+	settings.pluginManagement.repositories.maven { url = uri(mirror) }
 	useMirror(settings.pluginManagement.repositories)
 	useMirror(settings.dependencyResolutionManagement.repositories)
 }
