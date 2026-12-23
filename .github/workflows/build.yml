@@ -39,7 +39,7 @@ jobs:
           set -o pipefail
           for wait in 60 180 300 0; do
             ./build-all.sh ${{ matrix.version }} 2>&1 | tee "$RUNNER_TEMP/build.log" && exit 0
-            grep -qE 'Could not (resolve|GET|HEAD|download)|was not found in any of|Failed to download|Too Many Requests|timed out|Connection reset' "$RUNNER_TEMP/build.log" || exit 1
+            grep -qE 'Could not (find|resolve|GET|HEAD|download)|was not found in any of|Failed to download|Too Many Requests|HTTP response code: [45]|UnknownHostException|timed out|Connection (reset|refused)|SSLException|SSLHandshakeException' "$RUNNER_TEMP/build.log" || exit 1
             [ "$wait" = 0 ] && break
             echo "A download failed, trying again in $wait seconds" >&2
             sleep "$wait"
