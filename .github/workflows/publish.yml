@@ -20,6 +20,7 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     permissions:
       contents: write
     env:
@@ -68,12 +69,15 @@ jobs:
           echo "type=$type" >> "$GITHUB_OUTPUT"
 
       - name: build
-        # Downloads from the Gradle Plugin Portal sometimes fail on CI; building has no side effects, so retry.
+        # Downloads sometimes fail for a few minutes, so try again then, waiting longer each time. Other errors stop at once.
         run: |
-          for attempt in 1 2 3; do
-            ./gradlew build && exit 0
-            echo "Build attempt $attempt failed, retrying" >&2
-            sleep 30
+          set -o pipefail
+          for wait in 60 180 300 0; do
+            ./gradlew build 2>&1 | tee "$RUNNER_TEMP/build.log" && exit 0
+            grep -qE 'Could not (resolve|GET|HEAD|download)|was not found in any of|Failed to download|Too Many Requests|timed out|Connection reset' "$RUNNER_TEMP/build.log" || exit 1
+            [ "$wait" = 0 ] && break
+            echo "A download failed, trying again in $wait seconds" >&2
+            sleep "$wait"
           done
           exit 1
 

@@ -13,6 +13,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
@@ -31,7 +32,17 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: build
-        run: ./gradlew build
+        # Downloads sometimes fail for a few minutes, so try again then, waiting longer each time. Other errors stop at once.
+        run: |
+          set -o pipefail
+          for wait in 60 180 300 0; do
+            ./gradlew build 2>&1 | tee "$RUNNER_TEMP/build.log" && exit 0
+            grep -qE 'Could not (resolve|GET|HEAD|download)|was not found in any of|Failed to download|Too Many Requests|timed out|Connection reset' "$RUNNER_TEMP/build.log" || exit 1
+            [ "$wait" = 0 ] && break
+            echo "A download failed, trying again in $wait seconds" >&2
+            sleep "$wait"
+          done
+          exit 1
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
