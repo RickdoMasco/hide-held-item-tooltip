@@ -4,6 +4,8 @@ HHIT stands for Hide Held Item Tooltip. It is a client-side mod that hides the i
 
 This branch holds the versions for Minecraft before 1.18.2. Newer versions, the full description and the list of commands are on the [`main` branch](https://github.com/RickdoMasco/hide-held-item-tooltip).
 
+**Download:** [Modrinth](https://modrinth.com/mod/hhit/versions?l=forge) or the [GitHub releases](https://github.com/RickdoMasco/hide-held-item-tooltip/releases) named "for old Forge versions". Put the jar in your `mods` folder.
+
 ## Which file do I need?
 
 | Minecraft | File name ends with | Other mods needed |
@@ -65,7 +67,7 @@ On Windows use `.\gradlew.bat`. The tests of the shared code run with `./gradlew
 
 1. Set `mod_version` in `gradle.properties`. It is one number for all the old versions. Use the next number that neither this branch nor `main` has used, because Modrinth lists the files of both together.
 2. Write the release notes in `changelog/<version>.md`.
-3. Push a tag: `git tag legacy-v1.4.1 && git push origin legacy-v1.4.1`. The `publish` workflow builds everything, creates the GitHub release and uploads the jars to Modrinth.
+3. Push a tag: `git tag legacy-v1.4.3 && git push origin legacy-v1.4.3`. The `publish` workflow builds everything, creates the GitHub release and uploads the jars to Modrinth.
 
 ## AI disclosure
 
