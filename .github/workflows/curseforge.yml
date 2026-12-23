@@ -9,7 +9,7 @@ on:
         description: Tag of the release, such as v1.4.4 or legacy-v1.4.3
         required: true
       files:
-        description: Which jars to upload
+        description: Which jars to upload, as names or patterns with spaces in between
         default: '*.jar'
       dry_run:
         description: Only print what would be uploaded
@@ -32,7 +32,8 @@ jobs:
         uses: actions/checkout@v6
       - name: download the release
         run: |
-          gh release download "$TAG" --dir jars --pattern "$FILES"
+          read -ra files <<< "$FILES"
+          gh release download "$TAG" --dir jars "${files[@]/#/--pattern=}"
           gh release view "$TAG" --json body --jq .body > notes.md
       - name: show what would be uploaded
         run: python3 .github/curseforge.py jars notes.md --dry-run
