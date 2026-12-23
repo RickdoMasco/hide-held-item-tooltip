@@ -25,9 +25,10 @@ public final class HHITSettings {
 
 	public static HHITSettings load(Path configDirectory) {
 		HHITConfig config = new HHITConfig(configDirectory.resolve(MOD_ID + ".properties"));
-		config.load();
+		boolean readable = config.load();
 		HHITSettings settings = new HHITSettings(config);
-		if (!config.contains(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY))
+		// Create the file on the first start, but never write over one that could not be read.
+		if (readable && !config.contains(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY))
 			settings.setHidingEnabled(true);
 		return settings;
 	}
@@ -77,6 +78,8 @@ public final class HHITSettings {
 		if (saveBlacklist())
 			return Change.CHANGED;
 		blacklist.remove(entry.itemId(), entry.customName());
+		// Otherwise the next change of any setting would save the entry after all.
+		blacklist.saveTo(config);
 		return Change.SAVE_FAILED;
 	}
 
@@ -86,6 +89,7 @@ public final class HHITSettings {
 		if (saveBlacklist())
 			return Change.CHANGED;
 		blacklist.add(entry.itemId(), entry.customName());
+		blacklist.saveTo(config);
 		return Change.SAVE_FAILED;
 	}
 
