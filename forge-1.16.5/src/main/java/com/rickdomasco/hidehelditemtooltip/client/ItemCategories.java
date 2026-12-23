@@ -1,5 +1,6 @@
 package com.rickdomasco.hidehelditemtooltip.client;
 
+import com.rickdomasco.hidehelditemtooltip.AimedItems;
 import com.rickdomasco.hidehelditemtooltip.HideCategory;
 import java.util.Set;
 import net.minecraft.block.Blocks;
@@ -68,7 +69,7 @@ final class ItemCategories {
 		return item instanceof SwordItem || item instanceof TridentItem || item instanceof ShootableItem
 				|| stack.getToolTypes().contains(SWORD_TYPE) || hasTag(item, WEAPON_TAGS)
 				// Modded guns are often aimed like a bow, and other modded weapons at least add attack damage.
-				|| stack.getUseAnimation() == UseAction.BOW
+				|| stack.getUseAnimation() == UseAction.BOW && AimedItems.isWeapon(item.getClass())
 				|| stack.getAttributeModifiers(EquipmentSlotType.MAINHAND).containsKey(Attributes.ATTACK_DAMAGE);
 	}
 

@@ -1,5 +1,6 @@
 package com.rickdomasco.hidehelditemtooltip.client;
 
+import com.rickdomasco.hidehelditemtooltip.AimedItems;
 import com.rickdomasco.hidehelditemtooltip.HideCategory;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -69,7 +70,7 @@ final class ItemCategories {
 
 	private static boolean isWeapon(Item item, ItemStack stack, Set<String> toolClasses) {
 		return item instanceof ItemSword || item instanceof ItemBow || toolClasses.contains(SWORD_CLASS)
-				|| item.getItemUseAction(stack) == EnumAction.BOW
+				|| item.getItemUseAction(stack) == EnumAction.BOW && AimedItems.isWeapon(item.getClass())
 				|| item.getAttributeModifiers(stack)
 						.containsKey(SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName())
 				|| isTinkersWeapon(item);

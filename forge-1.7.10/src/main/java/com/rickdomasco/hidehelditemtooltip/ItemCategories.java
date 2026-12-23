@@ -86,7 +86,7 @@ final class ItemCategories {
 	private static boolean isWeapon(ItemStack stack) {
 		Item item = stack.getItem();
 		return item instanceof ItemSword || item instanceof ItemBow || IS_WEAPON_TYPE.get(item.getClass())
-				|| stack.getItemUseAction() == EnumAction.bow
+				|| stack.getItemUseAction() == EnumAction.bow && AimedItems.isWeapon(item.getClass())
 				|| item.getAttributeModifiers(stack)
 						.containsKey(SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName());
 	}
