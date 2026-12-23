@@ -1,5 +1,6 @@
 // Downloads from Google's copy of Maven Central instead of Maven Central itself, which sometimes blocks a build
-// machine for too many requests. The build workflow installs it; builds on your own computer do not use it.
+// machine for too many requests. The build workflow installs it only after a failed download, because the copy is
+// not an officially supported Google product. Builds on your own computer never use it.
 def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
 def central = ['https://repo.maven.apache.org/maven2', 'https://repo1.maven.org/maven2']
 
