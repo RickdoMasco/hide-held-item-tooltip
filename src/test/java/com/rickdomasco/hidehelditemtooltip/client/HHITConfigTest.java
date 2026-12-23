@@ -81,6 +81,22 @@ class HHITConfigTest {
 	}
 
 	@Test
+	void aBlockedFileIsNeverReplaced() throws IOException {
+		// A folder in its place cannot be read as a file, like a file that another program has locked.
+		Files.createDirectory(file());
+		HHITConfig config = new HHITConfig(file());
+		assertFalse(config.load());
+		Files.delete(file());
+		Files.writeString(file(), "hideHeldItemTooltip=false\n");
+
+		config.setBoolean(KEY, true);
+		assertFalse(config.save());
+		HHITConfig reloaded = new HHITConfig(file());
+		assertTrue(reloaded.load());
+		assertFalse(reloaded.getBoolean(KEY, true), "the player's setting is kept");
+	}
+
+	@Test
 	void saveLeavesNoTemporaryFiles() throws IOException {
 		HHITConfig config = new HHITConfig(file());
 		config.setBoolean(KEY, true);
