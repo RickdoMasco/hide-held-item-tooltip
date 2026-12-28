@@ -1,4 +1,4 @@
-package com.rickdomasco.hidehelditemtooltip.client;
+package com.rickdomasco.hidehelditemtooltip.client.config;
 
 import com.rickdomasco.hidehelditemtooltip.HHITMod;
 import java.io.IOException;

@@ -1,4 +1,4 @@
-package com.rickdomasco.hidehelditemtooltip.client;
+package com.rickdomasco.hidehelditemtooltip.client.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

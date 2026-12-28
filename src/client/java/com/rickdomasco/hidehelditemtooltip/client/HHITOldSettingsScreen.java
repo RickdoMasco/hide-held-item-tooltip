@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.rickdomasco.hidehelditemtooltip.client.config.HHITBlacklist;
+import com.rickdomasco.hidehelditemtooltip.client.config.HideCategory;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
