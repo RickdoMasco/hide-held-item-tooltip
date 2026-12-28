@@ -1,6 +1,7 @@
 package com.rickdomasco.hidehelditemtooltip.client.platform;
 
 import com.rickdomasco.hidehelditemtooltip.HHITMod;
+import com.rickdomasco.hidehelditemtooltip.client.HHITHotkey;
 import com.rickdomasco.hidehelditemtooltip.client.HHITModClient;
 import com.rickdomasco.hidehelditemtooltip.client.command.HHITCommands;
 import com.rickdomasco.hidehelditemtooltip.client.screen.HHITScreens;
@@ -20,7 +21,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public class HHITNeoForge {
 	public HHITNeoForge(IEventBus modBus, ModContainer container) {
 		HHITModClient.start(FMLPaths.CONFIGDIR.get());
-		modBus.addListener(RegisterKeyMappingsEvent.class, event -> event.register(HHITModClient.toggleKey()));
+		modBus.addListener(RegisterKeyMappingsEvent.class, event -> event.register(HHITHotkey.key()));
 		NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class,
 				event -> HHITCommands.register(event.getDispatcher(), source -> new HHITChatFeedback()));
 		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> HHITModClient.tick());
