@@ -74,6 +74,20 @@ To edit code for another version, switch the active version with the Gradle task
 
 Keep version blocks as small as possible: only the lines that really differ. Calls that differ between versions and are used in several places go in `HHITCompat` and `HHITText`.
 
+### Packages
+
+The code is in `src/client/java/com/rickdomasco/hidehelditemtooltip/client`:
+
+| Package | What is in it |
+| --- | --- |
+| `client` | `HHITModClient` with the state of the mod, and the rules that decide whether a name is hidden |
+| `client.config` | the settings file, the blacklist and the categories, without any game classes |
+| `client.command` | the `/hhit` command and its answers |
+| `client.screen` | the settings screens |
+| `client.compat` | calls that differ between Minecraft versions |
+| `client.platform` | the classes that start the mod on each loader |
+| `client.mixin` | the mixin that hides the name |
+
 ### Mod loaders
 
 The mod itself does not know which loader it runs on. Only these classes do, and each jar contains only those of its own loader:

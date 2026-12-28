@@ -1,4 +1,4 @@
-package com.rickdomasco.hidehelditemtooltip.client;
+package com.rickdomasco.hidehelditemtooltip.client.platform;
 
 import com.rickdomasco.hidehelditemtooltip.HHITMod;
 import net.minecraftforge.api.distmarker.Dist;

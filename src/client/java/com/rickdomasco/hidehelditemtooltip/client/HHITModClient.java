@@ -42,7 +42,7 @@ public final class HHITModClient {
 	}
 
 	/** Loads the settings. Called once by the mod loader's own class. */
-	static void start(Path configDirectory) {
+	public static void start(Path configDirectory) {
 		config = new HHITConfig(configDirectory.resolve(HHITMod.MOD_ID + ".properties"));
 		boolean readable = config.load();
 		hideHeldItemTooltip = config.getBoolean(HHITConfig.HIDE_HELD_ITEM_TOOLTIP_KEY, hideHeldItemTooltip);
@@ -56,7 +56,7 @@ public final class HHITModClient {
 	}
 
 	/** Called by the mod loader's own class at the end of every client tick. */
-	static void tick() {
+	public static void tick() {
 		if (settingsScreenRequested) {
 			settingsScreenRequested = false;
 			openScreen(HHITScreens.createSettingsScreen(null));

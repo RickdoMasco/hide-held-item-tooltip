@@ -1,5 +1,6 @@
-package com.rickdomasco.hidehelditemtooltip.client;
+package com.rickdomasco.hidehelditemtooltip.client.platform;
 
+import com.rickdomasco.hidehelditemtooltip.client.HHITModClient;
 import com.rickdomasco.hidehelditemtooltip.client.command.HHITCommands;
 import com.rickdomasco.hidehelditemtooltip.client.command.HHITFeedback;
 import net.fabricmc.api.ClientModInitializer;
