@@ -8,7 +8,8 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 //? if <1.20.5 {
-/*import java.util.ArrayList;
+/*import com.rickdomasco.hidehelditemtooltip.client.compat.HHITCompat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;

@@ -22,6 +22,6 @@ public class HHITNeoForge {
 				event -> HHITCommands.register(event.getDispatcher(), source -> new HHITChatFeedback()));
 		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> HHITModClient.tick());
 		container.registerExtensionPoint(IConfigScreenFactory.class,
-				(mod, parent) -> HHITCompat.createSettingsScreen(parent));
+				(mod, parent) -> HHITScreens.createSettingsScreen(parent));
 	}
 }

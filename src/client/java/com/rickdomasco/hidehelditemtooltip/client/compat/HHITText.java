@@ -1,4 +1,4 @@
-package com.rickdomasco.hidehelditemtooltip.client;
+package com.rickdomasco.hidehelditemtooltip.client.compat;
 
 import net.minecraft.network.chat.MutableComponent;
 //? if >=1.19 {
@@ -9,11 +9,11 @@ import net.minecraft.network.chat.TranslatableComponent;
 *///?}
 
 /** Creates chat components; the calls for it changed in Minecraft 1.19. */
-final class HHITText {
+public final class HHITText {
 	private HHITText() {
 	}
 
-	static MutableComponent translatable(String key, Object... args) {
+	public static MutableComponent translatable(String key, Object... args) {
 		//? if >=1.19 {
 		return Component.translatable(key, args);
 		//?} else {
@@ -21,7 +21,7 @@ final class HHITText {
 		*///?}
 	}
 
-	static MutableComponent literal(String text) {
+	public static MutableComponent literal(String text) {
 		//? if >=1.19 {
 		return Component.literal(text);
 		//?} else {
