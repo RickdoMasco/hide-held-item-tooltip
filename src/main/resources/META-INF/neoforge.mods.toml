@@ -11,6 +11,8 @@ modId = "hhitmod"
 version = "${version}"
 displayName = "HHIT Mod"
 displayURL = "https://modrinth.com/mod/hhit"
+# The square icon of newer NeoForge versions; older ones only know logoFile.
+iconFile = "hhitmod.png"
 logoFile = "hhitmod.png"
 authors = "Rick_doMasco"
 description = "Client-side mod that hides or shows the held item tooltip."
