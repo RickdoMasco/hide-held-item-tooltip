@@ -1,5 +1,7 @@
 package com.rickdomasco.hidehelditemtooltip.client;
 
+import com.rickdomasco.hidehelditemtooltip.client.command.HHITCommands;
+import com.rickdomasco.hidehelditemtooltip.client.command.HHITFeedback;
 import net.fabricmc.api.ClientModInitializer;
 //? if >=1.19 {
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;

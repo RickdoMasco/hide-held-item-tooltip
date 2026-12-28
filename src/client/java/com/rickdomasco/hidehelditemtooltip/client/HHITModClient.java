@@ -24,7 +24,7 @@ public final class HHITModClient {
 	//?} else {
 	/*private static final String HHIT_CATEGORY = "key.category.hhitmod.hotkeys";
 	*///?}
-	static final String SAVE_FAILED_KEY = "hhitmod.chat.save_failed";
+	public static final String SAVE_FAILED_KEY = "hhitmod.chat.save_failed";
 
 	private static HHITConfig config;
 	private static boolean hideHeldItemTooltip = true;

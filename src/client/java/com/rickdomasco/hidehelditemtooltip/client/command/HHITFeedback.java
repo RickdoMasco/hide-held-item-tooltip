@@ -1,4 +1,4 @@
-package com.rickdomasco.hidehelditemtooltip.client;
+package com.rickdomasco.hidehelditemtooltip.client.command;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
