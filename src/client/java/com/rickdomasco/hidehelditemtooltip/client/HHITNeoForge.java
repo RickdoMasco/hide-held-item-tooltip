@@ -1,6 +1,8 @@
 package com.rickdomasco.hidehelditemtooltip.client;
 
 import com.rickdomasco.hidehelditemtooltip.HHITMod;
+import com.rickdomasco.hidehelditemtooltip.client.command.HHITChatFeedback;
+import com.rickdomasco.hidehelditemtooltip.client.command.HHITCommands;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;

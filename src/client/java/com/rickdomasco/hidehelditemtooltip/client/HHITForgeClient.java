@@ -1,5 +1,7 @@
 package com.rickdomasco.hidehelditemtooltip.client;
 
+import com.rickdomasco.hidehelditemtooltip.client.command.HHITChatFeedback;
+import com.rickdomasco.hidehelditemtooltip.client.command.HHITCommands;
 //? if >=1.19 {
 import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
