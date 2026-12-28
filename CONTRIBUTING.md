@@ -80,10 +80,10 @@ The code is in `src/client/java/com/rickdomasco/hidehelditemtooltip/client`:
 
 | Package | What is in it |
 | --- | --- |
-| `client` | `HHITModClient` with the state of the mod, `HideRule` that decides whether a name is hidden, and `HHITItemCategories` that finds the category of an item |
-| `client.config` | the settings file, the blacklist, the list of categories (`HideCategory`) and which of them are hidden (`HHITCategories`). No game classes here |
+| `client` | `HHITModClient` that starts the mod and answers whether a name is hidden, `HideRule` with the rule for that answer, `HHITItemCategories` that finds the category of an item, and `HHITHotkey` with the key that turns hiding on and off |
+| `client.config` | `HHITSettings` with all the player's settings, and what it is made of: the settings file (`HHITConfig`), the blacklist, the list of categories (`HideCategory`) and which of them are hidden (`HHITCategories`). No game classes here |
 | `client.command` | the `/hhit` command |
-| `client.screen` | the settings screens |
+| `client.screen` | the settings screens, and `HHITScreens` that opens the right one |
 | `client.compat` | calls that differ between Minecraft versions and are used in several places |
 | `client.platform` | the classes that only one or two loaders use, for example to start the mod |
 | `client.mixin` | the mixin that hides the name. A mixin is a class that adds code to one of the game's own classes |
@@ -94,7 +94,7 @@ New to the code? Follow what happens when the game wants to draw an item name:
 2. `HHITModClient` collects the facts: is hiding on, what category is the item, is it in the blacklist, was it renamed?
 3. `HideRule.shouldHide` turns those facts into yes or no. On yes, the mixin stops the game's method and no name appears.
 
-The settings come from `HHITConfig`, which reads `config/hhitmod.properties` when the game starts. The command, the hotkey and the settings screen all change them through `HHITModClient`.
+The settings are in `HHITSettings`, which reads `config/hhitmod.properties` when the game starts. The command, the hotkey and the settings screen all change them there, and every change is written to the file at once.
 
 ### Mod loaders
 
