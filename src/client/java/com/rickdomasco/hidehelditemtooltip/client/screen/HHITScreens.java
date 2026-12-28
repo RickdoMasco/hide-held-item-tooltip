@@ -1,4 +1,4 @@
-package com.rickdomasco.hidehelditemtooltip.client;
+package com.rickdomasco.hidehelditemtooltip.client.screen;
 
 import net.minecraft.client.gui.screens.Screen;
 

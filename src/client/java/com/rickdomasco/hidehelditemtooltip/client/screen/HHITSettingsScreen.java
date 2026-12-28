@@ -1,6 +1,7 @@
-package com.rickdomasco.hidehelditemtooltip.client;
+package com.rickdomasco.hidehelditemtooltip.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.rickdomasco.hidehelditemtooltip.client.HHITModClient;
 import com.rickdomasco.hidehelditemtooltip.client.compat.HHITCompat;
 import com.rickdomasco.hidehelditemtooltip.client.config.HHITBlacklist;
 import com.rickdomasco.hidehelditemtooltip.client.config.HideCategory;
