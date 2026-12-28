@@ -4,7 +4,7 @@ HHIT stands for Hide Held Item Tooltip. It is a client-side mod that hides the i
 
 This branch holds the versions for Minecraft before 1.18.2. Newer versions, the full description and the list of commands are on the [`main` branch](https://github.com/RickdoMasco/hide-held-item-tooltip).
 
-**Download:** [Modrinth](https://modrinth.com/mod/hhit/versions?l=forge) or the [GitHub releases](https://github.com/RickdoMasco/hide-held-item-tooltip/releases) named "for old Forge versions". Put the jar in your `mods` folder.
+**Download:** [Modrinth](https://modrinth.com/mod/hhit/versions?l=forge), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hhit-hide-held-item-name/files) or the [GitHub releases](https://github.com/RickdoMasco/hide-held-item-tooltip/releases) named "for old Forge versions". Put the jar in your `mods` folder.
 
 ## Which file do I need?
 
