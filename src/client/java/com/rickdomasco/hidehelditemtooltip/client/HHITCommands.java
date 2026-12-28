@@ -9,6 +9,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.rickdomasco.hidehelditemtooltip.client.compat.HHITCompat;
+import com.rickdomasco.hidehelditemtooltip.client.compat.HHITText;
 import com.rickdomasco.hidehelditemtooltip.client.config.HHITBlacklist;
 import com.rickdomasco.hidehelditemtooltip.client.config.HideCategory;
 import java.util.ArrayList;

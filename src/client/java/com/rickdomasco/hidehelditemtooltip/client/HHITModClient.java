@@ -2,6 +2,8 @@ package com.rickdomasco.hidehelditemtooltip.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.rickdomasco.hidehelditemtooltip.HHITMod;
+import com.rickdomasco.hidehelditemtooltip.client.compat.HHITCompat;
+import com.rickdomasco.hidehelditemtooltip.client.compat.HHITText;
 import com.rickdomasco.hidehelditemtooltip.client.config.HHITBlacklist;
 import com.rickdomasco.hidehelditemtooltip.client.config.HHITCategories;
 import com.rickdomasco.hidehelditemtooltip.client.config.HHITConfig;
@@ -56,7 +58,7 @@ public final class HHITModClient {
 	static void tick() {
 		if (settingsScreenRequested) {
 			settingsScreenRequested = false;
-			openScreen(HHITCompat.createSettingsScreen(null));
+			openScreen(HHITScreens.createSettingsScreen(null));
 		}
 
 		if (!TOGGLE_KEY.consumeClick())

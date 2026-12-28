@@ -36,10 +36,10 @@ final class HHITForgeClient {
 				() -> new IExtensionPoint.DisplayTest(() -> "client-only", (version, fromServer) -> true));
 		//? if >=1.19 {
 		context.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
-				() -> new ConfigScreenHandler.ConfigScreenFactory((minecraft, parent) -> HHITCompat.createSettingsScreen(parent)));
+				() -> new ConfigScreenHandler.ConfigScreenFactory((minecraft, parent) -> HHITScreens.createSettingsScreen(parent)));
 		//?} else {
 		/*context.registerExtensionPoint(ConfigGuiHandler.ConfigGuiFactory.class,
-				() -> new ConfigGuiHandler.ConfigGuiFactory((minecraft, parent) -> HHITCompat.createSettingsScreen(parent)));
+				() -> new ConfigGuiHandler.ConfigGuiFactory((minecraft, parent) -> HHITScreens.createSettingsScreen(parent)));
 		*///?}
 	}
 
