@@ -8,6 +8,7 @@ import com.rickdomasco.hidehelditemtooltip.client.HHITModClient;
 import com.rickdomasco.hidehelditemtooltip.client.compat.HHITCompat;
 import com.rickdomasco.hidehelditemtooltip.client.compat.HHITText;
 import com.rickdomasco.hidehelditemtooltip.client.config.HHITBlacklist;
+import com.rickdomasco.hidehelditemtooltip.client.config.HHITSettings;
 import com.rickdomasco.hidehelditemtooltip.client.config.HideCategory;
 import java.util.ArrayList;
 import java.util.List;
@@ -63,7 +64,7 @@ public class HHITOldSettingsScreen extends Screen {
 		list = addRenderableWidget(new BlacklistList(listTop, this.height - FOOTER_HEIGHT));
 
 		addRenderableWidget(new Button(left, top, COLUMN_WIDTH, 20, hideLabel(), button -> {
-			saved(HHITModClient.setHideHeldItemTooltipEnabled(!HHITModClient.isHideHeldItemTooltipEnabled()));
+			saved(HHITModClient.settings().setHidingEnabled(!HHITModClient.settings().isHidingEnabled()));
 			button.setMessage(hideLabel());
 			updateCategoryButtons();
 		}));
@@ -81,12 +82,13 @@ public class HHITOldSettingsScreen extends Screen {
 			int row = category.ordinal() / 3;
 			categoryButtons.add(addRenderableWidget(new Button(left + column * (categoryWidth + GAP), top + 36 + row * 24,
 					categoryWidth, 20, categoryLabel(category), button -> {
-						saved(HHITModClient.setCategoryHidden(category, !HHITModClient.isCategoryHidden(category)));
+						saved(HHITModClient.settings().setCategoryHidden(category,
+								!HHITModClient.settings().isCategoryHidden(category)));
 						button.setMessage(categoryLabel(category));
 					})));
 		}
 		categoryButtons.add(addRenderableWidget(new Button(left, top + 84, ROW_WIDTH, 20, renamedLabel(), button -> {
-			saved(HHITModClient.setShowRenamedItemsEnabled(!HHITModClient.isShowRenamedItemsEnabled()));
+			saved(HHITModClient.settings().setShowRenamedItems(!HHITModClient.settings().isShowRenamedItems()));
 			button.setMessage(renamedLabel());
 		}, tooltip("hhitmod.settings.renamed.tooltip"))));
 		updateCategoryButtons();
@@ -94,7 +96,8 @@ public class HHITOldSettingsScreen extends Screen {
 		int footerY = this.height - FOOTER_HEIGHT + 7;
 		addButton = addRenderableWidget(new Button(left, footerY, COLUMN_WIDTH, 20,
 				HHITText.translatable("hhitmod.settings.blacklist.add"), button -> {
-					saved(HHITModClient.addToBlacklist(heldItem()) != HHITModClient.BlacklistChange.SAVE_FAILED);
+					saved(HHITModClient.settings().addToBlacklist(HHITModClient.entryOf(heldItem()))
+							!= HHITSettings.Change.SAVE_FAILED);
 					list.refresh();
 				}, (button, poseStack, mouseX, mouseY) -> showTooltip(poseStack, addTooltip, mouseX, mouseY)));
 		addRenderableWidget(new Button(left + COLUMN_WIDTH + GAP, footerY, COLUMN_WIDTH, 20,
@@ -112,14 +115,15 @@ public class HHITOldSettingsScreen extends Screen {
 
 	/** Records whether the last change was saved, so a failure is shown instead of being lost on restart. */
 	private void saved(boolean saved) {
-		saveError = saved ? null : HHITText.translatable(HHITModClient.SAVE_FAILED_KEY).withStyle(ChatFormatting.RED);
+		saveError = saved ? null : HHITText.translatable(HHITSettings.SAVE_FAILED_KEY).withStyle(ChatFormatting.RED);
 	}
 
 	/** "Add held item" works only with an item in hand that is not in the list yet. */
 	private void updateAddButton() {
 		ItemStack held = heldItem();
 		String reason = held.isEmpty() ? "hhitmod.settings.blacklist.add.empty"
-				: HHITModClient.isInBlacklist(held) ? "hhitmod.settings.blacklist.add.already"
+				: HHITModClient.settings().blacklist().contains(HHITModClient.entryOf(held))
+						? "hhitmod.settings.blacklist.add.already"
 				: null;
 		addButton.active = reason == null;
 		addTooltip = reason == null ? "hhitmod.settings.blacklist.add.tooltip" : reason;
@@ -128,17 +132,17 @@ public class HHITOldSettingsScreen extends Screen {
 	/** Category and renamed-item buttons only matter while hiding is on, so they are greyed out otherwise. */
 	private void updateCategoryButtons() {
 		for (Button button : categoryButtons)
-			button.active = HHITModClient.isHideHeldItemTooltipEnabled();
+			button.active = HHITModClient.settings().isHidingEnabled();
 	}
 
 	private static Component categoryLabel(HideCategory category) {
 		return CommonComponents.optionStatus(HHITText.translatable(category.translationKey()),
-				HHITModClient.isCategoryHidden(category));
+				HHITModClient.settings().isCategoryHidden(category));
 	}
 
 	private static Component renamedLabel() {
 		return CommonComponents.optionStatus(HHITText.translatable("hhitmod.settings.renamed"),
-				HHITModClient.isShowRenamedItemsEnabled());
+				HHITModClient.settings().isShowRenamedItems());
 	}
 
 	private ItemStack heldItem() {
@@ -147,7 +151,7 @@ public class HHITOldSettingsScreen extends Screen {
 
 	private static Component hideLabel() {
 		return CommonComponents.optionStatus(HHITText.translatable("hhitmod.settings.hide"),
-				HHITModClient.isHideHeldItemTooltipEnabled());
+				HHITModClient.settings().isHidingEnabled());
 	}
 
 	private Component hotkeyLabel() {
@@ -209,7 +213,7 @@ public class HHITOldSettingsScreen extends Screen {
 		}
 
 		void refresh() {
-			replaceEntries(HHITModClient.blacklistEntries().stream().map(Row::new).toList());
+			replaceEntries(HHITModClient.settings().blacklist().stream().map(Row::new).toList());
 			setScrollAmount(getScrollAmount());
 			if (addButton != null)
 				updateAddButton();
@@ -253,7 +257,7 @@ public class HHITOldSettingsScreen extends Screen {
 						: HHITText.literal("").append(name)
 								.append(HHITText.literal(" \"" + entry.customName() + "\"").withStyle(ChatFormatting.GRAY));
 				removeButton = new Button(0, 0, 60, 20, HHITText.translatable("hhitmod.settings.blacklist.remove"), button -> {
-					saved(HHITModClient.removeFromBlacklist(entry) != HHITModClient.BlacklistChange.SAVE_FAILED);
+					saved(HHITModClient.settings().removeFromBlacklist(entry) != HHITSettings.Change.SAVE_FAILED);
 					refresh();
 				});
 				if (entry.customName() != null && !icon.isEmpty())
