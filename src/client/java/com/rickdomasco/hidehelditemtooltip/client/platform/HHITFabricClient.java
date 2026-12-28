@@ -1,5 +1,6 @@
 package com.rickdomasco.hidehelditemtooltip.client.platform;
 
+import com.rickdomasco.hidehelditemtooltip.client.HHITHotkey;
 import com.rickdomasco.hidehelditemtooltip.client.HHITModClient;
 import com.rickdomasco.hidehelditemtooltip.client.command.HHITCommands;
 import com.rickdomasco.hidehelditemtooltip.client.command.HHITFeedback;
@@ -33,9 +34,9 @@ public class HHITFabricClient implements ClientModInitializer {
 		/*HHITCommands.register(ClientCommandManager.DISPATCHER, HHITFabricClient::feedback);
 		*///?}
 		//? if >=26.1 {
-		KeyMappingHelper.registerKeyMapping(HHITModClient.toggleKey());
+		KeyMappingHelper.registerKeyMapping(HHITHotkey.key());
 		//?} else {
-		/*KeyBindingHelper.registerKeyBinding(HHITModClient.toggleKey());
+		/*KeyBindingHelper.registerKeyBinding(HHITHotkey.key());
 		*///?}
 		ClientTickEvents.END_CLIENT_TICK.register(client -> HHITModClient.tick());
 	}

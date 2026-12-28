@@ -1,6 +1,7 @@
 package com.rickdomasco.hidehelditemtooltip.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.rickdomasco.hidehelditemtooltip.client.HHITHotkey;
 import com.rickdomasco.hidehelditemtooltip.client.HHITModClient;
 import com.rickdomasco.hidehelditemtooltip.client.compat.HHITCompat;
 import com.rickdomasco.hidehelditemtooltip.client.config.HHITBlacklist;
@@ -177,7 +178,7 @@ public class HHITSettingsScreen extends Screen {
 	}
 
 	private Component hotkeyLabel() {
-		Component key = HHITModClient.toggleKey().getTranslatedKeyMessage();
+		Component key = HHITHotkey.key().getTranslatedKeyMessage();
 		if (capturingHotkey)
 			key = Component.literal("> ").append(key.copy().withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE))
 					.append(" <").withStyle(ChatFormatting.YELLOW);
@@ -197,7 +198,7 @@ public class HHITSettingsScreen extends Screen {
 		if (capturingHotkey) {
 			// Escape cancels instead of unbinding, so the hotkey cannot be lost by accident.
 			if (!escape) {
-				KeyMapping key = HHITModClient.toggleKey();
+				KeyMapping key = HHITHotkey.key();
 				key.setKey(pressed);
 				KeyMapping.resetMapping();
 				this.minecraft.options.save();

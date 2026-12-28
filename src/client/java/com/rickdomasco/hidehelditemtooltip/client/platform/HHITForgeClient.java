@@ -1,5 +1,6 @@
 package com.rickdomasco.hidehelditemtooltip.client.platform;
 
+import com.rickdomasco.hidehelditemtooltip.client.HHITHotkey;
 import com.rickdomasco.hidehelditemtooltip.client.HHITModClient;
 import com.rickdomasco.hidehelditemtooltip.client.command.HHITCommands;
 import com.rickdomasco.hidehelditemtooltip.client.screen.HHITScreens;
@@ -28,7 +29,7 @@ final class HHITForgeClient {
 		//? if >=1.19 {
 		FMLJavaModLoadingContext.get().getModEventBus().addListener(HHITForgeClient::registerKey);
 		//?} else {
-		/*ClientRegistry.registerKeyBinding(HHITModClient.toggleKey());
+		/*ClientRegistry.registerKeyBinding(HHITHotkey.key());
 		*///?}
 		MinecraftForge.EVENT_BUS.addListener(HHITForgeClient::registerCommands);
 		MinecraftForge.EVENT_BUS.addListener(HHITForgeClient::tick);
@@ -48,7 +49,7 @@ final class HHITForgeClient {
 
 	//? if >=1.19 {
 	private static void registerKey(RegisterKeyMappingsEvent event) {
-		event.register(HHITModClient.toggleKey());
+		event.register(HHITHotkey.key());
 	}
 	//?}
 
