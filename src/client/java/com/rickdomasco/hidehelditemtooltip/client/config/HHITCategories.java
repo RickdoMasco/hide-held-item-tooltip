@@ -1,4 +1,4 @@
-package com.rickdomasco.hidehelditemtooltip.client;
+package com.rickdomasco.hidehelditemtooltip.client.config;
 
 import java.util.EnumSet;
 import java.util.Set;

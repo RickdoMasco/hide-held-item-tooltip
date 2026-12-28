@@ -2,6 +2,10 @@ package com.rickdomasco.hidehelditemtooltip.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.rickdomasco.hidehelditemtooltip.HHITMod;
+import com.rickdomasco.hidehelditemtooltip.client.config.HHITBlacklist;
+import com.rickdomasco.hidehelditemtooltip.client.config.HHITCategories;
+import com.rickdomasco.hidehelditemtooltip.client.config.HHITConfig;
+import com.rickdomasco.hidehelditemtooltip.client.config.HideCategory;
 import java.nio.file.Path;
 import java.util.List;
 import net.minecraft.ChatFormatting;

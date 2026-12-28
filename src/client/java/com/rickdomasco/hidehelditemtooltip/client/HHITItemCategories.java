@@ -1,5 +1,6 @@
 package com.rickdomasco.hidehelditemtooltip.client;
 
+import com.rickdomasco.hidehelditemtooltip.client.config.HideCategory;
 //? if >=1.20.5
 import net.minecraft.core.component.DataComponents;
 //? if >=1.20.5
