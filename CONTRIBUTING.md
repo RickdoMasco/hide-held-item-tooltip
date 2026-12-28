@@ -80,13 +80,21 @@ The code is in `src/client/java/com/rickdomasco/hidehelditemtooltip/client`:
 
 | Package | What is in it |
 | --- | --- |
-| `client` | `HHITModClient` with the state of the mod, and the rules that decide whether a name is hidden |
-| `client.config` | the settings file, the blacklist and the categories, without any game classes |
-| `client.command` | the `/hhit` command and its answers |
+| `client` | `HHITModClient` with the state of the mod, `HideRule` that decides whether a name is hidden, and `HHITItemCategories` that finds the category of an item |
+| `client.config` | the settings file, the blacklist, the list of categories (`HideCategory`) and which of them are hidden (`HHITCategories`). No game classes here |
+| `client.command` | the `/hhit` command |
 | `client.screen` | the settings screens |
-| `client.compat` | calls that differ between Minecraft versions |
-| `client.platform` | the classes that start the mod on each loader |
-| `client.mixin` | the mixin that hides the name |
+| `client.compat` | calls that differ between Minecraft versions and are used in several places |
+| `client.platform` | the classes that only one or two loaders use, for example to start the mod |
+| `client.mixin` | the mixin that hides the name. A mixin is a class that adds code to one of the game's own classes |
+
+New to the code? Follow what happens when the game wants to draw an item name:
+
+1. The game calls its own method that draws the name. `SelectedItemNameMixin` runs first and asks `HHITModClient.shouldHideHeldItemTooltip`.
+2. `HHITModClient` collects the facts: is hiding on, what category is the item, is it in the blacklist, was it renamed?
+3. `HideRule.shouldHide` turns those facts into yes or no. On yes, the mixin stops the game's method and no name appears.
+
+The settings come from `HHITConfig`, which reads `config/hhitmod.properties` when the game starts. The command, the hotkey and the settings screen all change them through `HHITModClient`.
 
 ### Mod loaders
 
