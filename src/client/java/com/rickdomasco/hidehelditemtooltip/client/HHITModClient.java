@@ -6,8 +6,6 @@ import com.rickdomasco.hidehelditemtooltip.client.config.HHITBlacklist;
 import com.rickdomasco.hidehelditemtooltip.client.config.HHITSettings;
 import com.rickdomasco.hidehelditemtooltip.client.screen.HHITScreens;
 import java.nio.file.Path;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.item.ItemStack;
 
 /** The state and logic of the mod. Each mod loader has its own class that starts it and calls {@link #tick()}. */
@@ -30,7 +28,7 @@ public final class HHITModClient {
 	public static void tick() {
 		if (settingsScreenRequested) {
 			settingsScreenRequested = false;
-			openScreen(HHITScreens.createSettingsScreen(null));
+			HHITScreens.openScreen(HHITScreens.createSettingsScreen(null));
 		}
 
 		HHITHotkey.tick(settings);
@@ -47,15 +45,6 @@ public final class HHITModClient {
 	 */
 	public static void requestSettingsScreen() {
 		settingsScreenRequested = true;
-	}
-
-	/** Shows a screen, or returns to the game for {@code null}. */
-	public static void openScreen(Screen screen) {
-		//? if >=26.2 {
-		/*Minecraft.getInstance().gui.setScreen(screen);
-		*///?} else {
-		Minecraft.getInstance().setScreen(screen);
-		//?}
 	}
 
 	/** Whether the name popup should be hidden for the given held item. */
