@@ -1,5 +1,6 @@
 package com.rickdomasco.hidehelditemtooltip.client;
 
+import com.rickdomasco.hidehelditemtooltip.client.screen.HHITScreens;
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
 

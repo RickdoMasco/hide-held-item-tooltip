@@ -8,6 +8,7 @@ import com.rickdomasco.hidehelditemtooltip.client.config.HHITBlacklist;
 import com.rickdomasco.hidehelditemtooltip.client.config.HHITCategories;
 import com.rickdomasco.hidehelditemtooltip.client.config.HHITConfig;
 import com.rickdomasco.hidehelditemtooltip.client.config.HideCategory;
+import com.rickdomasco.hidehelditemtooltip.client.screen.HHITScreens;
 import java.nio.file.Path;
 import java.util.List;
 import net.minecraft.ChatFormatting;
