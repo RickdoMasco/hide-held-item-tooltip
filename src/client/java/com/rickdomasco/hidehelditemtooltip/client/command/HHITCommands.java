@@ -13,6 +13,7 @@ import com.rickdomasco.hidehelditemtooltip.client.HHITModClient;
 import com.rickdomasco.hidehelditemtooltip.client.compat.HHITCompat;
 import com.rickdomasco.hidehelditemtooltip.client.compat.HHITText;
 import com.rickdomasco.hidehelditemtooltip.client.config.HHITBlacklist;
+import com.rickdomasco.hidehelditemtooltip.client.config.HHITSettings;
 import com.rickdomasco.hidehelditemtooltip.client.config.HideCategory;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -67,7 +68,7 @@ public final class HHITCommands<C> {
 				.then(subcommand("settings").executes(context -> openSettings()))
 				.then(categoryCommand())
 				.then(subcommand("renamed")
-						.executes(context -> setShowRenamed(source(context), !HHITModClient.isShowRenamedItemsEnabled()))
+						.executes(context -> setShowRenamed(source(context), !HHITModClient.settings().isShowRenamedItems()))
 						.then(subcommand("on").executes(context -> setShowRenamed(source(context), true)))
 						.then(subcommand("off").executes(context -> setShowRenamed(source(context), false))))
 				.then(subcommand("blacklist")
@@ -184,7 +185,7 @@ public final class HHITCommands<C> {
 	/** The IDs of the entries that match every item of a type; {@code remove <item>} works on those. */
 	private static Collection<String> blacklistedItemIds() {
 		List<String> ids = new ArrayList<>();
-		for (HHITBlacklist.Entry entry : HHITModClient.blacklistEntries()) {
+		for (HHITBlacklist.Entry entry : HHITModClient.settings().blacklist()) {
 			if (entry.customName() == null)
 				ids.add(entry.itemId());
 		}
@@ -206,7 +207,7 @@ public final class HHITCommands<C> {
 			ids[category.ordinal()] = category.id();
 			node.then(subcommand(category.id())
 					.executes(context -> setCategoryHidden(source(context), category,
-							!HHITModClient.isCategoryHidden(category)))
+							!HHITModClient.settings().isCategoryHidden(category)))
 					.then(subcommand("on").executes(context -> setCategoryHidden(source(context), category, true)))
 					.then(subcommand("off").executes(context -> setCategoryHidden(source(context), category, false))));
 		}
@@ -214,22 +215,22 @@ public final class HHITCommands<C> {
 	}
 
 	private static int setCategoryHidden(HHITFeedback source, HideCategory category, boolean hide) {
-		boolean saved = HHITModClient.setCategoryHidden(category, hide);
+		boolean saved = HHITModClient.settings().setCategoryHidden(category, hide);
 		source.sendFeedback(HHITText.translatable(hide ? "hhitmod.chat.category.hidden" : "hhitmod.chat.category.visible",
 				HHITText.translatable(category.translationKey())).withStyle(hide ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
 		if (!saved) {
-			source.sendError(HHITText.translatable(HHITModClient.SAVE_FAILED_KEY));
+			source.sendError(HHITText.translatable(HHITSettings.SAVE_FAILED_KEY));
 			return 0;
 		}
 		return 1;
 	}
 
 	private static int setShowRenamed(HHITFeedback source, boolean show) {
-		boolean saved = HHITModClient.setShowRenamedItemsEnabled(show);
+		boolean saved = HHITModClient.settings().setShowRenamedItems(show);
 		source.sendFeedback(HHITText.translatable(show ? "hhitmod.chat.renamed.shown" : "hhitmod.chat.renamed.default")
 				.withStyle(show ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
 		if (!saved) {
-			source.sendError(HHITText.translatable(HHITModClient.SAVE_FAILED_KEY));
+			source.sendError(HHITText.translatable(HHITSettings.SAVE_FAILED_KEY));
 			return 0;
 		}
 		return 1;
@@ -238,7 +239,7 @@ public final class HHITCommands<C> {
 	private static int showCategories(HHITFeedback source) {
 		source.sendFeedback(HHITText.translatable("hhitmod.usage.categories").withStyle(ChatFormatting.GOLD));
 		for (HideCategory category : HideCategory.values()) {
-			boolean hidden = HHITModClient.isCategoryHidden(category);
+			boolean hidden = HHITModClient.settings().isCategoryHidden(category);
 			source.sendFeedback(HHITText.literal(" " + category.id()).withStyle(ChatFormatting.AQUA)
 					.append(HHITText.literal(" - ")).append(HHITText.translatable(hidden ? "hhitmod.usage.category.hidden" : "hhitmod.usage.category.visible")
 							.withStyle(hidden ? ChatFormatting.GREEN : ChatFormatting.YELLOW)));
@@ -252,14 +253,14 @@ public final class HHITCommands<C> {
 	}
 
 	private static int toggle(HHITFeedback source) {
-		return setEnabled(source, !HHITModClient.isHideHeldItemTooltipEnabled());
+		return setEnabled(source, !HHITModClient.settings().isHidingEnabled());
 	}
 
 	private static int setEnabled(HHITFeedback source, boolean enabled) {
-		boolean saved = HHITModClient.setHideHeldItemTooltipEnabled(enabled);
+		boolean saved = HHITModClient.settings().setHidingEnabled(enabled);
 		showState(source, enabled);
 		if (!saved) {
-			source.sendError(HHITText.translatable(HHITModClient.SAVE_FAILED_KEY));
+			source.sendError(HHITText.translatable(HHITSettings.SAVE_FAILED_KEY));
 			return 0;
 		}
 		return 1;
@@ -277,11 +278,10 @@ public final class HHITCommands<C> {
 			return 0;
 		}
 
-		Component description = describe(new HHITBlacklist.Entry(HHITModClient.itemId(stack),
-				HHITModClient.customName(stack)));
-		return reportBlacklistChange(source, add, description, add
-				? HHITModClient.addToBlacklist(stack)
-				: HHITModClient.removeFromBlacklist(stack));
+		HHITBlacklist.Entry entry = HHITModClient.entryOf(stack);
+		return reportBlacklistChange(source, add, describe(entry), add
+				? HHITModClient.settings().addToBlacklist(entry)
+				: HHITModClient.settings().removeFromBlacklist(entry));
 	}
 
 	/**
@@ -297,12 +297,12 @@ public final class HHITCommands<C> {
 
 		HHITBlacklist.Entry entry = new HHITBlacklist.Entry(itemId, null);
 		return reportBlacklistChange(source, add, describe(entry), add
-				? HHITModClient.addToBlacklist(entry)
-				: HHITModClient.removeFromBlacklist(entry));
+				? HHITModClient.settings().addToBlacklist(entry)
+				: HHITModClient.settings().removeFromBlacklist(entry));
 	}
 
 	private static int reportBlacklistChange(HHITFeedback source, boolean add, Component description,
-			HHITModClient.BlacklistChange change) {
+			HHITSettings.Change change) {
 		switch (change) {
 			case CHANGED -> source.sendFeedback(HHITText.translatable(
 					add ? "hhitmod.chat.blacklist.added" : "hhitmod.chat.blacklist.removed", description)
@@ -310,13 +310,13 @@ public final class HHITCommands<C> {
 			case UNCHANGED -> source.sendFeedback(HHITText.translatable(
 					add ? "hhitmod.chat.blacklist.already" : "hhitmod.chat.blacklist.missing", description)
 					.withStyle(ChatFormatting.YELLOW));
-			case SAVE_FAILED -> source.sendError(HHITText.translatable(HHITModClient.SAVE_FAILED_KEY));
+			case SAVE_FAILED -> source.sendError(HHITText.translatable(HHITSettings.SAVE_FAILED_KEY));
 		}
-		return change == HHITModClient.BlacklistChange.SAVE_FAILED ? 0 : 1;
+		return change == HHITSettings.Change.SAVE_FAILED ? 0 : 1;
 	}
 
 	private static int listBlacklist(HHITFeedback source) {
-		List<HHITBlacklist.Entry> entries = HHITModClient.blacklistEntries();
+		List<HHITBlacklist.Entry> entries = HHITModClient.settings().blacklist();
 		if (entries.isEmpty()) {
 			source.sendFeedback(HHITText.translatable("hhitmod.chat.blacklist.empty").withStyle(ChatFormatting.YELLOW));
 			return 1;
