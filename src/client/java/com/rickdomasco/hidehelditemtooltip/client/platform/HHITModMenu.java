@@ -1,4 +1,4 @@
-package com.rickdomasco.hidehelditemtooltip.client;
+package com.rickdomasco.hidehelditemtooltip.client.platform;
 
 import com.rickdomasco.hidehelditemtooltip.client.screen.HHITScreens;
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;

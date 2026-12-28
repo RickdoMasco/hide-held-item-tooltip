@@ -1,6 +1,7 @@
-package com.rickdomasco.hidehelditemtooltip.client;
+package com.rickdomasco.hidehelditemtooltip.client.platform;
 
 import com.rickdomasco.hidehelditemtooltip.HHITMod;
+import com.rickdomasco.hidehelditemtooltip.client.HHITModClient;
 import com.rickdomasco.hidehelditemtooltip.client.command.HHITChatFeedback;
 import com.rickdomasco.hidehelditemtooltip.client.command.HHITCommands;
 import com.rickdomasco.hidehelditemtooltip.client.screen.HHITScreens;
