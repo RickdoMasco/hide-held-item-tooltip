@@ -195,7 +195,7 @@ public class HHITOldSettingsScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		HHITModClient.openScreen(parent);
+		HHITScreens.openScreen(parent);
 	}
 
 	private class BlacklistList extends ContainerObjectSelectionList<BlacklistList.Row> {
