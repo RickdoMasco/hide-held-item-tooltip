@@ -33,6 +33,17 @@ loom {
 	}
 }
 
+// Tests that play a real game (src/gametest). Fabric API can do this since Minecraft 1.21.4.
+if (stonecutter.eval(project.minecraft_version, '>=1.21.4')) {
+	fabricApi {
+		configureTests {
+			createSourceSet = true
+			modId = 'hhitmod-gametest'
+			enableGameTests = false
+		}
+	}
+}
+
 ext.modLoader = 'fabric'
 apply from: rootProject.file('gradle/shared.gradle')
 

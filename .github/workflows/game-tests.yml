@@ -1,0 +1,49 @@
+# Starts the real game with the mod and plays through src/gametest, once for each Minecraft version that can do this.
+# The screenshots of each run can be downloaded from the page of the run.
+name: game-tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      # One broken version should not hide the result of the others.
+      fail-fast: false
+      matrix:
+        version: ['1.21.11', '26.1.2', '26.2', '26.3', '26.4.1']
+    name: play ${{ matrix.version }}
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: setup gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          # The build workflow writes the cache.
+          cache-read-only: true
+      - name: install a virtual screen and a software graphics driver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers
+      - name: play
+        run: |
+          chmod +x ./gradlew
+          xvfb-run --auto-servernum ./gradlew ":$VERSION:runClientGameTest"
+        env:
+          VERSION: ${{ matrix.version }}
+      - name: keep the screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-${{ matrix.version }}
+          path: versions/${{ matrix.version }}/build/run/clientGameTest/screenshots/
