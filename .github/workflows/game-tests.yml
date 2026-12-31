@@ -52,8 +52,14 @@ jobs:
         env:
           VERSION: ${{ matrix.version }}
       - name: play
+        # Now and then the game gets stuck while it loads the test world, before any check has run. Only then try once more.
+        # On GitHub, Loom starts the game on the virtual screen by itself.
         run: |
-          xvfb-run --auto-servernum ./gradlew ":$VERSION:runClientGameTest"
+          set -o pipefail
+          ./gradlew ":$VERSION:runClientGameTest" 2>&1 | tee "$RUNNER_TEMP/play.log" && exit 0
+          grep -q 'AssertionError: Timeout loading world' "$RUNNER_TEMP/play.log" || exit 1
+          echo "::warning::The test world did not load, trying once more"
+          ./gradlew ":$VERSION:runClientGameTest"
         env:
           VERSION: ${{ matrix.version }}
       - name: keep the screenshots
