@@ -35,9 +35,24 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb mesa-vulkan-drivers
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: download the game and compile
+        # Downloads sometimes fail for a few minutes, so try again then, like the build workflow. Other errors stop at once.
+        run: |
+          set -o pipefail
+          for wait in 60 180 300 0; do
+            ./gradlew ":$VERSION:gametestClasses" ":$VERSION:downloadAssets" 2>&1 | tee "$RUNNER_TEMP/build.log" && exit 0
+            grep -qE 'Could not (find|resolve|GET|HEAD|download)|was not found in any of|Failed to download|Too Many Requests|HTTP response code: [45]|UnknownHostException|timed out|Connection (reset|refused)|SSLException|SSLHandshakeException' "$RUNNER_TEMP/build.log" || exit 1
+            [ "$wait" = 0 ] && break
+            echo "A download failed, trying again in $wait seconds" >&2
+            sleep "$wait"
+          done
+          exit 1
+        env:
+          VERSION: ${{ matrix.version }}
       - name: play
         run: |
-          chmod +x ./gradlew
           xvfb-run --auto-servernum ./gradlew ":$VERSION:runClientGameTest"
         env:
           VERSION: ${{ matrix.version }}
