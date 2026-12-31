@@ -31,7 +31,7 @@ HHIT supports Minecraft versions that are more than ten years apart. They are sp
 
 **Why a separate branch for them?** The old versions no longer change, so their code rarely does either. A separate branch keeps the slow old toolchains out of the normal build and lets them be released on their own.
 
-The two branches are never merged into each other. A change that should reach the old versions too needs a second pull request, against `legacy-forge`. That branch has its own README with the setup.
+The two branches are never merged into each other. A change that should reach the old versions too needs a second pull request, against `legacy-forge`. That branch has its own README with the setup. Some small classes, their tests and the translations exist on both branches. The `compare-legacy` check warns when a copy was changed on only one of them.
 
 The rest of this page is about `main`, unless it says otherwise.
 
