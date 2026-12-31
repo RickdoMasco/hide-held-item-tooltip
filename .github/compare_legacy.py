@@ -17,6 +17,7 @@ LEGACY_LANG = "common/lang/"
 
 # Path on main -> path on legacy-forge. HHITConfig, HHITBlacklist and HHITSettings are not here, because the old
 # versions need slightly different code. The same tests for HHITConfig and HHITBlacklist keep those two in step.
+# HHITSettingsTest and HHITLangFilesTest also differ between the branches, so they are not here either.
 PAIRS = {
     MAIN_CODE + "HideRule.java": LEGACY_CODE + "HideRule.java",
     MAIN_CODE + "config/HideCategory.java": LEGACY_CODE + "HideCategory.java",
