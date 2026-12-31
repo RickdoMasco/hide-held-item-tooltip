@@ -1,0 +1,23 @@
+# Warns when a file that main and legacy-forge both have was changed on only one of them.
+# A pull request only gets a warning: the other branch needs its own pull request, which may come later.
+# On main the run fails, so that the owner gets an email. It does not stop a release.
+name: compare-legacy
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: get the other branch
+        run: git fetch --depth=1 origin legacy-forge:refs/remotes/origin/legacy-forge
+      - name: compare
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        run: python3 .github/compare_legacy.py origin/legacy-forge
