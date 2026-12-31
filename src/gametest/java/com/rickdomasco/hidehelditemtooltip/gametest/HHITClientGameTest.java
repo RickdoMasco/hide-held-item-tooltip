@@ -68,6 +68,7 @@ public final class HHITClientGameTest implements FabricClientGameTest {
 		assertName(SWORD, false, "names are hidden by default");
 		command("/hhit off");
 		assertName(SWORD, true, "names are visible after /hhit off");
+		assertName(BREAD, true, "food is visible too after /hhit off");
 		command("/hhit on");
 		assertName(SWORD, false, "names are hidden after /hhit on");
 	}
@@ -87,10 +88,12 @@ public final class HHITClientGameTest implements FabricClientGameTest {
 	}
 
 	private void renamedItems() {
+		assertName(RENAMED_SWORD, false, "a renamed item is hidden by default");
 		command("/hhit renamed on");
 		assertName(RENAMED_SWORD, true, "a renamed item is visible with /hhit renamed on");
 		assertName(SWORD, false, "an item without a custom name stays hidden with /hhit renamed on");
 		command("/hhit renamed off");
+		assertName(RENAMED_SWORD, false, "a renamed item is hidden after /hhit renamed off");
 	}
 
 	private void blacklist() {
